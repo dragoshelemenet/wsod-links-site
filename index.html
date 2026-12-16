@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>WSOD.PROD</title>
-  <meta name="description" content="WSOD.PROD — Visual Hub" />
+  <meta name="description" content="WSOD.PROD — Visual Portfolio" />
   <meta name="theme-color" content="#050507" />
   <meta property="og:title" content="WSOD.PROD" />
   <meta property="og:type" content="website" />
@@ -12,14 +12,16 @@
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://wsod.cloud" crossorigin />
+  <link rel="preconnect" href="https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev" crossorigin />
   <link rel="preload" as="image" type="image/avif" href="assets/wsod-3d-glass-transparent-480.avif" fetchpriority="high" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="ambient-caustics" aria-hidden="true"></div>
 
-  <main class="reference-home-v2">
-    <!-- Top Liquid Glass Bar: Language Flags (IP Auto-Detected) + Portal Link -->
+  <main class="reference-home-v2" id="homeView">
+    <!-- Top Liquid Glass Bar: Language Flags (IP Auto-Detected) + wsod.cloud Portal -->
     <nav class="reference-topbar" aria-label="Language & Portal">
       <div class="flag-group" role="group" aria-label="Language selector">
         <button type="button" class="flag-btn" data-lang="en" aria-label="English (wsod.cloud/en)" aria-pressed="false">
@@ -80,7 +82,7 @@
       </a>
     </nav>
 
-    <!-- Hero: 3D Liquid Glass WSOD Sculpture (identical to wsod.cloud) -->
+    <!-- Hero: 3D Liquid Glass WSOD Sculpture + Fast Contact Dock -->
     <section class="visual-hero">
       <a class="wsod-liquid-logo-stage" id="liquidLogo" href="https://wsod.cloud/en" data-wsod-route="" aria-label="WSOD.PROD">
         <div class="wsod-liquid-logo-caustics" aria-hidden="true"></div>
@@ -88,15 +90,15 @@
         <picture aria-hidden="true" class="wsod-liquid-logo-prism">
           <source
             srcset="assets/wsod-3d-glass-transparent-320.avif 320w, assets/wsod-3d-glass-transparent-480.avif 480w, assets/wsod-3d-glass-transparent.avif 800w"
-            sizes="(max-width: 640px) 220px, 360px"
+            sizes="(max-width: 640px) 220px, 340px"
             type="image/avif"
           />
           <source srcset="assets/wsod-3d-glass-transparent.webp" type="image/webp" />
           <img
             src="assets/wsod-3d-glass-transparent.png"
             alt=""
-            width="360"
-            height="360"
+            width="340"
+            height="340"
             decoding="async"
             class="wsod-liquid-logo-prism-img"
           />
@@ -105,15 +107,15 @@
         <picture class="wsod-liquid-logo-picture">
           <source
             srcset="assets/wsod-3d-glass-transparent-320.avif 320w, assets/wsod-3d-glass-transparent-480.avif 480w, assets/wsod-3d-glass-transparent.avif 800w"
-            sizes="(max-width: 640px) 220px, 360px"
+            sizes="(max-width: 640px) 220px, 340px"
             type="image/avif"
           />
           <source srcset="assets/wsod-3d-glass-transparent.webp" type="image/webp" />
           <img
             src="assets/wsod-3d-glass-transparent.png"
             alt="WSOD.PROD"
-            width="360"
-            height="360"
+            width="340"
+            height="340"
             fetchpriority="high"
             decoding="sync"
             class="wsod-liquid-logo-main"
@@ -138,13 +140,9 @@
           </svg>
         </a>
 
-        <a
-          class="dock-btn dock-btn-call"
-          href="tel:+40727205689"
-          aria-label="Call"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/>
+        <a class="dock-btn dock-btn-call" href="tel:+40727205689" aria-label="Call">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z"/>
           </svg>
         </a>
 
@@ -160,12 +158,7 @@
           </svg>
         </a>
 
-        <a
-          class="dock-btn dock-btn-site"
-          href="https://wsod.cloud/en"
-          data-wsod-route=""
-          aria-label="Enter wsod.cloud"
-        >
+        <a class="dock-btn dock-btn-site" href="https://wsod.cloud/en" data-wsod-route="" aria-label="Enter wsod.cloud">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="7" y1="17" x2="17" y2="7"/>
             <polyline points="8 7 17 7 17 16"/>
@@ -174,343 +167,143 @@
       </div>
     </section>
 
-    <!-- 6 Liquid Glass Visual Service Cards (exact wsod.cloud 3x2 grid, zero text) -->
-    <section class="reference-folders-stage" aria-label="Services">
-      <div class="reference-folders-v2">
+    <!-- 6 Interactive Liquid Glass Folder Cards (Real Solid Icons + Real DB Media Hover Previews) -->
+    <section class="reference-folders-stage" aria-label="Portfolio Categories">
+      <div class="reference-folders-v2" id="foldersGrid">
         <!-- 1. VIDEO -->
-        <a class="reference-folder-v2 card-video" href="https://wsod.cloud/en/video" data-wsod-route="/video" aria-label="Video Production">
+        <div class="reference-folder-v2" data-category="video" role="button" tabindex="0" aria-label="Explore Video">
           <div class="reference-folder-v2-art">
-            <div class="folder-peek-deck" aria-hidden="true">
-              <div class="folder-peek-card folder-peek-card-1 accent-cyan">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="13" y="6" width="22" height="36" rx="5" stroke="currentColor" stroke-width="2.2"/>
-                  <polygon points="21,19 30,24 21,29" fill="currentColor"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-2 accent-magenta">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="6" y="11" width="36" height="26" rx="5" stroke="currentColor" stroke-width="2.2"/>
-                  <polygon points="20,18 31,24 20,30" fill="currentColor"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-3 accent-violet">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <path d="M10 14h28M10 34h28M16 14v20M32 14v20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle cx="24" cy="24" r="4" fill="currentColor"/>
-                </svg>
-              </div>
-            </div>
+            <div class="folder-peek-deck" data-peek="video" aria-hidden="true"></div>
 
-            <span class="card-arrow" aria-hidden="true">
+            <a class="card-arrow" href="https://wsod.cloud/en/video" data-wsod-route="/video" aria-label="Open Video on wsod.cloud">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="9 7 17 7 17 15"/>
               </svg>
-            </span>
+            </a>
 
-            <div class="card-visual-center" aria-hidden="true">
-              <svg class="hero-icon icon-video" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="g-video" x1="18" y1="18" x2="102" y2="102" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#00E6FF"/>
-                    <stop offset="55%" stop-color="#9B5CFF"/>
-                    <stop offset="100%" stop-color="#FF3CB4"/>
-                  </linearGradient>
-                </defs>
-                <rect x="14" y="24" width="92" height="72" rx="20" fill="rgba(255,255,255,0.06)" stroke="url(#g-video)" stroke-width="3.2"/>
-                <line x1="14" y1="42" x2="106" y2="42" stroke="rgba(255,255,255,0.22)" stroke-width="2.4"/>
-                <line x1="34" y1="24" x2="26" y2="42" stroke="rgba(255,255,255,0.35)" stroke-width="2.4"/>
-                <line x1="56" y1="24" x2="48" y2="42" stroke="rgba(255,255,255,0.35)" stroke-width="2.4"/>
-                <line x1="78" y1="24" x2="70" y2="42" stroke="rgba(255,255,255,0.35)" stroke-width="2.4"/>
-                <circle class="rec-pulse" cx="92" cy="33" r="4" fill="#FF3B6B"/>
-                <polygon points="50,53 77,69 50,85" fill="#FFFFFF" opacity="0.96"/>
+            <div class="card-icon-badge" aria-hidden="true">
+              <!-- Real Solid Film/Video Clapperboard Icon (Apple/Phosphor style) -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5l1.5 3h-3l-1.5-3h-3l1.5 3h-3L9.5 4h-3L8 7H5L3.8 4.6A2 2 0 0 1 4 4Zm6.25 6.8a.75.75 0 0 1 1.13-.65l4.5 2.65a.75.75 0 0 1 0 1.3l-4.5 2.65a.75.75 0 0 1-1.13-.65v-5.3Z"/>
               </svg>
             </div>
           </div>
-        </a>
+        </div>
 
         <!-- 2. PHOTO -->
-        <a class="reference-folder-v2 card-foto" href="https://wsod.cloud/en/foto" data-wsod-route="/foto" aria-label="Photography">
+        <div class="reference-folder-v2" data-category="foto" role="button" tabindex="0" aria-label="Explore Photography">
           <div class="reference-folder-v2-art">
-            <div class="folder-peek-deck" aria-hidden="true">
-              <div class="folder-peek-card folder-peek-card-1 accent-magenta">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="8" y="8" width="32" height="32" rx="6" stroke="currentColor" stroke-width="2.2"/>
-                  <circle cx="19" cy="19" r="3.5" fill="currentColor"/>
-                  <path d="M10 34l9-9 6 6 5-5 8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-2 accent-cyan">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <circle cx="24" cy="24" r="13" stroke="currentColor" stroke-width="2.2"/>
-                  <circle cx="24" cy="24" r="6" stroke="currentColor" stroke-width="2.2"/>
-                  <path d="M24 11l5 13M37 24l-13 5M24 37l-5-13M11 24l13-5" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-3 accent-violet">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <path d="M24 8l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10Z" fill="currentColor"/>
-                </svg>
-              </div>
-            </div>
+            <div class="folder-peek-deck" data-peek="foto" aria-hidden="true"></div>
 
-            <span class="card-arrow" aria-hidden="true">
+            <a class="card-arrow" href="https://wsod.cloud/en/foto" data-wsod-route="/foto" aria-label="Open Photography on wsod.cloud">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="9 7 17 7 17 15"/>
               </svg>
-            </span>
+            </a>
 
-            <div class="card-visual-center" aria-hidden="true">
-              <svg class="hero-icon icon-foto" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="g-foto" x1="16" y1="24" x2="104" y2="96" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FF3CB4"/>
-                    <stop offset="50%" stop-color="#A855F7"/>
-                    <stop offset="100%" stop-color="#00E6FF"/>
-                  </linearGradient>
-                </defs>
-                <path d="M16 44a14 14 0 0 1 14-14h10l6-10h28l6 10h10a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V44Z" fill="rgba(255,255,255,0.06)" stroke="url(#g-foto)" stroke-width="3.2" stroke-linejoin="round"/>
-                <circle cx="60" cy="64" r="21" stroke="#FFFFFF" stroke-width="3.2" opacity="0.95"/>
-                <circle cx="60" cy="64" r="11" fill="url(#g-foto)" opacity="0.35" stroke="#00E6FF" stroke-width="2.4"/>
-                <circle cx="55" cy="59" r="3" fill="#FFFFFF" opacity="0.9"/>
-                <circle cx="88" cy="45" r="3.5" fill="#00E6FF"/>
+            <div class="card-icon-badge" aria-hidden="true">
+              <!-- Real Solid Pro Camera Icon -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9.3 3.5A2 2 0 0 0 7.7 4.3L6.6 6H4.5A2.5 2.5 0 0 0 2 8.5v9A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 19.5 6h-2.1l-1.1-1.7a2 2 0 0 0-1.6-.8H9.3ZM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z"/>
               </svg>
             </div>
           </div>
-        </a>
+        </div>
 
         <!-- 3. GRAPHIC DESIGN -->
-        <a class="reference-folder-v2 card-grafica" href="https://wsod.cloud/en/grafica" data-wsod-route="/grafica" aria-label="Graphic Design">
+        <div class="reference-folder-v2" data-category="grafica" role="button" tabindex="0" aria-label="Explore Graphic Design">
           <div class="reference-folder-v2-art">
-            <div class="folder-peek-deck" aria-hidden="true">
-              <div class="folder-peek-card folder-peek-card-1 accent-violet">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <polygon points="24,10 40,19 24,28 8,19" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-                  <polyline points="8,26 24,35 40,26" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-2 accent-magenta">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <circle cx="17" cy="24" r="7" fill="#FF3CB4" opacity="0.8"/>
-                  <circle cx="25" cy="18" r="7" fill="#00E6FF" opacity="0.8"/>
-                  <circle cx="29" cy="27" r="7" fill="#9B5CFF" opacity="0.8"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-3 accent-cyan">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="10" y="10" width="28" height="28" rx="4" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 4"/>
-                  <circle cx="10" cy="10" r="3" fill="currentColor"/>
-                  <circle cx="38" cy="10" r="3" fill="currentColor"/>
-                  <circle cx="10" cy="38" r="3" fill="currentColor"/>
-                  <circle cx="38" cy="38" r="3" fill="currentColor"/>
-                </svg>
-              </div>
-            </div>
+            <div class="folder-peek-deck" data-peek="grafica" aria-hidden="true"></div>
 
-            <span class="card-arrow" aria-hidden="true">
+            <a class="card-arrow" href="https://wsod.cloud/en/grafica" data-wsod-route="/grafica" aria-label="Open Graphic Design on wsod.cloud">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="9 7 17 7 17 15"/>
               </svg>
-            </span>
+            </a>
 
-            <div class="card-visual-center" aria-hidden="true">
-              <svg class="hero-icon icon-grafica" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="g-grafica" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FF5CC8"/>
-                    <stop offset="50%" stop-color="#8B5CF6"/>
-                    <stop offset="100%" stop-color="#00E6FF"/>
-                  </linearGradient>
-                </defs>
-                <!-- Bezier curve + anchor nodes -->
-                <path d="M22 86 C 34 32, 86 32, 98 86" stroke="url(#g-grafica)" stroke-width="3.2" stroke-linecap="round"/>
-                <line x1="26" y1="38" x2="94" y2="38" stroke="rgba(255,255,255,0.32)" stroke-width="2" stroke-dasharray="4 4"/>
-                <circle cx="26" cy="38" r="5" fill="#00E6FF"/>
-                <circle cx="94" cy="38" r="5" fill="#FF3CB4"/>
-                <rect x="54" y="32" width="12" height="12" rx="3" fill="#FFFFFF"/>
-                <!-- Pen nib -->
-                <path d="M60 48 L75 74 L67 94 H53 L45 74 Z" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
-                <line x1="60" y1="48" x2="60" y2="72" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                <circle cx="60" cy="75" r="4" fill="#00E6FF"/>
+            <div class="card-icon-badge" aria-hidden="true">
+              <!-- Real Solid Artist Palette Icon -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.5C6.75 2.5 2.5 6.53 2.5 11.5c0 4.97 4.25 9 9.5 9 1.24 0 2.25-1.01 2.25-2.25 0-.58-.22-1.11-.58-1.51a1.5 1.5 0 0 1 1.12-2.49h1.71c2.76 0 5-2.13 5-4.75 0-3.87-4.25-7-9.5-7ZM6.75 11.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>
               </svg>
             </div>
           </div>
-        </a>
+        </div>
 
         <!-- 4. WEBSITES -->
-        <a class="reference-folder-v2 card-website" href="https://wsod.cloud/en/website" data-wsod-route="/website" aria-label="Websites">
+        <div class="reference-folder-v2" data-category="website" role="button" tabindex="0" aria-label="Explore Websites">
           <div class="reference-folder-v2-art">
-            <div class="folder-peek-deck" aria-hidden="true">
-              <div class="folder-peek-card folder-peek-card-1 accent-cyan">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="6" y="10" width="36" height="28" rx="5" stroke="currentColor" stroke-width="2.2"/>
-                  <line x1="6" y1="18" x2="42" y2="18" stroke="currentColor" stroke-width="2"/>
-                  <rect x="11" y="23" width="12" height="10" rx="2" fill="currentColor" opacity="0.6"/>
-                  <rect x="26" y="23" width="11" height="4" rx="1.5" fill="currentColor" opacity="0.4"/>
-                  <rect x="26" y="29" width="8" height="4" rx="1.5" fill="currentColor" opacity="0.4"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-2 accent-violet">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <polyline points="17,16 9,24 17,32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline points="31,16 39,24 31,32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <line x1="27" y1="13" x2="21" y2="35" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-3 accent-magenta">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="15" y="7" width="18" height="34" rx="4" stroke="currentColor" stroke-width="2.2"/>
-                  <line x1="21" y1="36" x2="27" y2="36" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
-              </div>
-            </div>
+            <div class="folder-peek-deck" data-peek="website" aria-hidden="true"></div>
 
-            <span class="card-arrow" aria-hidden="true">
+            <a class="card-arrow" href="https://wsod.cloud/en/website" data-wsod-route="/website" aria-label="Open Websites on wsod.cloud">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="9 7 17 7 17 15"/>
               </svg>
-            </span>
+            </a>
 
-            <div class="card-visual-center" aria-hidden="true">
-              <svg class="hero-icon icon-website" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="g-web" x1="14" y1="20" x2="106" y2="100" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#00E6FF"/>
-                    <stop offset="55%" stop-color="#8B5CF6"/>
-                    <stop offset="100%" stop-color="#FF3CB4"/>
-                  </linearGradient>
-                </defs>
-                <rect x="14" y="22" width="92" height="74" rx="18" fill="rgba(255,255,255,0.06)" stroke="url(#g-web)" stroke-width="3.2"/>
-                <line x1="14" y1="42" x2="106" y2="42" stroke="rgba(255,255,255,0.22)" stroke-width="2.4"/>
-                <circle cx="29" cy="32" r="3.4" fill="#FF5F57"/>
-                <circle cx="40" cy="32" r="3.4" fill="#FEBC2E"/>
-                <circle cx="51" cy="32" r="3.4" fill="#28C840"/>
-                <!-- Wireframe blocks + cursor -->
-                <rect x="26" y="54" width="36" height="28" rx="8" fill="rgba(0,230,255,0.16)" stroke="#00E6FF" stroke-width="2.4"/>
-                <rect x="70" y="54" width="24" height="10" rx="5" fill="rgba(255,255,255,0.22)"/>
-                <rect x="70" y="70" width="18" height="12" rx="6" fill="rgba(255,60,180,0.32)"/>
-                <path d="M84 74 L98 86 L91 88 L95 96 L90 98 L86 90 L81 94 Z" fill="#FFFFFF"/>
+            <div class="card-icon-badge" aria-hidden="true">
+              <!-- Real Solid Desktop Monitor / Web App Icon -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 3.5A2.5 2.5 0 0 0 1.5 6v9A2.5 2.5 0 0 0 4 17.5h6.5v1.8H7.75a.95.95 0 0 0 0 1.9h8.5a.95.95 0 0 0 0-1.9H13.5v-1.8H20a2.5 2.5 0 0 0 2.5-2.5V6A2.5 2.5 0 0 0 20 3.5H4Zm1.5 3.25a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm2.5 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm2.5 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-6 2.5h15V15a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V9.25Z"/>
               </svg>
             </div>
           </div>
-        </a>
+        </div>
 
         <!-- 5. AUDIO -->
-        <a class="reference-folder-v2 card-audio" href="https://wsod.cloud/en/audio" data-wsod-route="/audio" aria-label="Audio Mix & Master">
+        <div class="reference-folder-v2" data-category="audio" role="button" tabindex="0" aria-label="Explore Audio">
           <div class="reference-folder-v2-art">
-            <div class="folder-peek-deck" aria-hidden="true">
-              <div class="folder-peek-card folder-peek-card-1 accent-violet">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <path d="M10 28v-4a14 14 0 0 1 28 0v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-                  <rect x="8" y="26" width="7" height="12" rx="3" fill="currentColor"/>
-                  <rect x="33" y="26" width="7" height="12" rx="3" fill="currentColor"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-2 accent-cyan">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <line x1="12" y1="20" x2="12" y2="28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                  <line x1="18" y1="14" x2="18" y2="34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                  <line x1="24" y1="9" x2="24" y2="39" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                  <line x1="30" y1="15" x2="30" y2="33" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                  <line x1="36" y1="20" x2="36" y2="28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-3 accent-magenta">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <rect x="19" y="8" width="10" height="18" rx="5" stroke="currentColor" stroke-width="2.2"/>
-                  <path d="M13 23a11 11 0 0 0 22 0M24 34v6M18 40h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
-              </div>
-            </div>
+            <div class="folder-peek-deck" data-peek="audio" aria-hidden="true"></div>
 
-            <span class="card-arrow" aria-hidden="true">
+            <a class="card-arrow" href="https://wsod.cloud/en/audio" data-wsod-route="/audio" aria-label="Open Audio on wsod.cloud">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="9 7 17 7 17 15"/>
               </svg>
-            </span>
+            </a>
 
-            <div class="card-visual-center" aria-hidden="true">
-              <svg class="hero-icon icon-audio" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="g-audio" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#9B5CFF"/>
-                    <stop offset="50%" stop-color="#00E6FF"/>
-                    <stop offset="100%" stop-color="#FF3CB4"/>
-                  </linearGradient>
-                </defs>
-                <!-- Studio headphones arch -->
-                <path d="M22 66V58a38 38 0 0 1 76 0v8" stroke="url(#g-audio)" stroke-width="4" stroke-linecap="round"/>
-                <rect x="16" y="62" width="15" height="32" rx="7.5" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="2.8"/>
-                <rect x="89" y="62" width="15" height="32" rx="7.5" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="2.8"/>
-                <!-- Animated EQ bars -->
-                <rect class="eq-bar eq-1" x="42" y="64" width="6" height="22" rx="3" fill="#00E6FF"/>
-                <rect class="eq-bar eq-2" x="51" y="54" width="6" height="36" rx="3" fill="#FFFFFF"/>
-                <rect class="eq-bar eq-3" x="60" y="48" width="6" height="44" rx="3" fill="#FF3CB4"/>
-                <rect class="eq-bar eq-4" x="69" y="58" width="6" height="30" rx="3" fill="#9B5CFF"/>
+            <div class="card-icon-badge" aria-hidden="true">
+              <!-- Real Solid Studio Headphones Icon -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3a9 9 0 0 0-9 9v5.25A2.75 2.75 0 0 0 5.75 20h1.5A1.75 1.75 0 0 0 9 18.25v-4.5A1.75 1.75 0 0 0 7.25 12H5.06a7 7 0 0 1 13.88 0h-2.19A1.75 1.75 0 0 0 15 13.75v4.5A1.75 1.75 0 0 0 16.75 20h1.5A2.75 2.75 0 0 0 21 17.25V12a9 9 0 0 0-9-9Z"/>
               </svg>
             </div>
           </div>
-        </a>
+        </div>
 
-        <!-- 6. META ADS / GROWTH -->
-        <a class="reference-folder-v2 card-ads" href="https://wsod.cloud/en/meta-ads" data-wsod-route="/meta-ads" aria-label="Meta Ads & Growth">
+        <!-- 6. META ADS -->
+        <div class="reference-folder-v2" data-category="meta-ads" role="button" tabindex="0" aria-label="Explore Meta Ads">
           <div class="reference-folder-v2-art">
-            <div class="folder-peek-deck" aria-hidden="true">
-              <div class="folder-peek-card folder-peek-card-1 accent-magenta">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="2.2"/>
-                  <circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2.2"/>
-                  <circle cx="24" cy="24" r="3" fill="currentColor"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-2 accent-cyan">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <polyline points="8,34 19,23 27,29 40,14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline points="31,14 40,14 40,23" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="folder-peek-card folder-peek-card-3 accent-violet">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <polygon points="27,7 12,26 23,26 21,41 36,22 25,22" fill="currentColor"/>
-                </svg>
-              </div>
-            </div>
+            <div class="folder-peek-deck" data-peek="meta-ads" aria-hidden="true"></div>
 
-            <span class="card-arrow" aria-hidden="true">
+            <a class="card-arrow" href="https://wsod.cloud/en/meta-ads" data-wsod-route="/meta-ads" aria-label="Open Meta Ads on wsod.cloud">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="9 7 17 7 17 15"/>
               </svg>
-            </span>
+            </a>
 
-            <div class="card-visual-center" aria-hidden="true">
-              <svg class="hero-icon icon-ads" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="g-ads" x1="18" y1="96" x2="102" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#9B5CFF"/>
-                    <stop offset="50%" stop-color="#FF3CB4"/>
-                    <stop offset="100%" stop-color="#00E6FF"/>
-                  </linearGradient>
-                </defs>
-                <!-- Target rings -->
-                <circle cx="54" cy="66" r="34" stroke="rgba(255,255,255,0.18)" stroke-width="2.6"/>
-                <circle cx="54" cy="66" r="21" stroke="rgba(255,60,180,0.45)" stroke-width="2.6"/>
-                <circle cx="54" cy="66" r="8" fill="#FF3CB4"/>
-                <!-- Rising growth arrow -->
-                <path d="M22 92 L50 64 L66 76 L98 30" stroke="url(#g-ads)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <polyline points="78,30 98,30 98,50" stroke="#00E6FF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <div class="card-icon-badge" aria-hidden="true">
+              <!-- Real Solid Megaphone / Ads Icon -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.8 3.6a1.1 1.1 0 0 0-1.14-.05L10.5 7.75H5.5A2.5 2.5 0 0 0 3 10.25v2.5a2.5 2.5 0 0 0 2.5 2.5h.45l1.3 4.35a1.25 1.25 0 0 0 1.2.9h1.65a1.1 1.1 0 0 0 1.05-1.42l-1.12-3.83h.47l8.16 4.2a1.1 1.1 0 0 0 1.6-.98V4.53a1.1 1.1 0 0 0-.46-.93ZM21.5 9.25a.9.9 0 0 0 0 1.8 1.5 1.5 0 0 1 0 3 .9.9 0 0 0 0 1.8 3.3 3.3 0 0 0 0-6.6Z"/>
               </svg>
             </div>
           </div>
-        </a>
+        </div>
       </div>
     </section>
 
-    <!-- Minimal Visual Social Dock (Zero Text) -->
+    <!-- Brands Strip (Live from wsod.cloud DB, Zero Text, Click to Filter Brand) -->
+    <section class="brands-strip-wrap" id="brandsSection" hidden aria-label="Brands">
+      <div class="brands-track" id="brandsTrack"></div>
+    </section>
+
+    <!-- Minimal Visual Social Footer (Zero Text) -->
     <footer class="visual-footer" aria-label="Social links">
       <a class="social-orb" href="https://instagram.com/wsod.prod" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -535,6 +328,94 @@
     </footer>
   </main>
 
+  <!-- ZERO-TEXT VISUAL DATABASE EXPLORER VIEW -->
+  <section class="explorer-view" id="explorerView" hidden aria-label="Portfolio Explorer">
+    <header class="explorer-topbar">
+      <button type="button" class="exp-btn" id="explorerBackBtn" aria-label="Back to Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <div class="explorer-tabs" id="explorerTabs" role="tablist" aria-label="Categories">
+        <button type="button" class="exp-tab" data-tab="video" aria-label="Video">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5l1.5 3h-3l-1.5-3h-3l1.5 3h-3L9.5 4h-3L8 7H5L3.8 4.6A2 2 0 0 1 4 4Zm6.25 6.8a.75.75 0 0 1 1.13-.65l4.5 2.65a.75.75 0 0 1 0 1.3l-4.5 2.65a.75.75 0 0 1-1.13-.65v-5.3Z"/>
+          </svg>
+        </button>
+        <button type="button" class="exp-tab" data-tab="foto" aria-label="Photography">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M9.3 3.5A2 2 0 0 0 7.7 4.3L6.6 6H4.5A2.5 2.5 0 0 0 2 8.5v9A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 19.5 6h-2.1l-1.1-1.7a2 2 0 0 0-1.6-.8H9.3ZM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"/>
+          </svg>
+        </button>
+        <button type="button" class="exp-tab" data-tab="grafica" aria-label="Graphic Design">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.5C6.75 2.5 2.5 6.53 2.5 11.5c0 4.97 4.25 9 9.5 9 1.24 0 2.25-1.01 2.25-2.25 0-.58-.22-1.11-.58-1.51a1.5 1.5 0 0 1 1.12-2.49h1.71c2.76 0 5-2.13 5-4.75 0-3.87-4.25-7-9.5-7Z"/>
+          </svg>
+        </button>
+        <button type="button" class="exp-tab" data-tab="website" aria-label="Websites">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 3.5A2.5 2.5 0 0 0 1.5 6v9A2.5 2.5 0 0 0 4 17.5h6.5v1.8H7.75a.95.95 0 0 0 0 1.9h8.5a.95.95 0 0 0 0-1.9H13.5v-1.8H20a2.5 2.5 0 0 0 2.5-2.5V6A2.5 2.5 0 0 0 20 3.5H4Z"/>
+          </svg>
+        </button>
+        <button type="button" class="exp-tab" data-tab="audio" aria-label="Audio">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0-9 9v5.25A2.75 2.75 0 0 0 5.75 20h1.5A1.75 1.75 0 0 0 9 18.25v-4.5A1.75 1.75 0 0 0 7.25 12H5.06a7 7 0 0 1 13.88 0h-2.19A1.75 1.75 0 0 0 15 13.75v4.5A1.75 1.75 0 0 0 16.75 20h1.5A2.75 2.75 0 0 0 21 17.25V12a9 9 0 0 0-9-9Z"/>
+          </svg>
+        </button>
+        <button type="button" class="exp-tab" data-tab="meta-ads" aria-label="Meta Ads">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.8 3.6a1.1 1.1 0 0 0-1.14-.05L10.5 7.75H5.5A2.5 2.5 0 0 0 3 10.25v2.5a2.5 2.5 0 0 0 2.5 2.5h.45l1.3 4.35a1.25 1.25 0 0 0 1.2.9h1.65a1.1 1.1 0 0 0 1.05-1.42l-1.12-3.83h.47l8.16 4.2a1.1 1.1 0 0 0 1.6-.98V4.53a1.1 1.1 0 0 0-.46-.93Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <a class="exp-btn exp-btn-ext" id="explorerExtLink" href="https://wsod.cloud/en" target="_blank" rel="noopener noreferrer" aria-label="Open on wsod.cloud">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"/>
+          <polyline points="9 7 17 7 17 15"/>
+        </svg>
+      </a>
+    </header>
+
+    <div class="explorer-grid" id="explorerGrid"></div>
+    <div class="explorer-sentinel" id="explorerSentinel" aria-hidden="true"></div>
+  </section>
+
+  <!-- FULLSCREEN VISUAL LIGHTBOX (Zero Text) -->
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Media Viewer">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+
+    <div class="lightbox-topbar">
+      <a class="lb-btn" id="lbExternal" href="https://wsod.cloud/en" target="_blank" rel="noopener noreferrer" aria-label="Open on wsod.cloud">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"/>
+          <polyline points="9 7 17 7 17 15"/>
+        </svg>
+      </a>
+      <button type="button" class="lb-btn" id="lbClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <div class="lightbox-stage" id="lightboxStage"></div>
+
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </div>
+
   <!-- Sticky Floating Fast Contact Button (Always 1-Tap Accessible, Zero Text) -->
   <div class="fast-contact-fab" id="fastContactFab">
     <div class="fab-menu" id="fabMenu" aria-hidden="true">
@@ -546,8 +427,8 @@
       </a>
 
       <a class="fab-action fab-call" href="tel:+40727205689" aria-label="Call">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z"/>
         </svg>
       </a>
 
