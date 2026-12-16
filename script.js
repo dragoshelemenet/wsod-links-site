@@ -169,6 +169,19 @@
     } catch (_) {}
   }
 
+  function optimizeThumbUrl(rawUrl, width = 384) {
+    if (!rawUrl) return '';
+    const u = String(rawUrl);
+    if (
+      u.startsWith('https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev/') ||
+      u.startsWith('https://wsod.cloud/website-shots/') ||
+      u.startsWith('https://wsod.cloud/uploads/')
+    ) {
+      return `${WSOD_ORIGIN}/_next/image?url=${encodeURIComponent(u)}&w=${width}&q=70`;
+    }
+    return u;
+  }
+
   function populateFolderPeeks() {
     if (!catalog || !catalog.previews) return;
     document.querySelectorAll('.folder-peek-deck[data-peek]').forEach((deck) => {
@@ -184,7 +197,7 @@
         const card = document.createElement('div');
         card.className = `folder-peek-card folder-peek-card-${i + 1}`;
         const img = document.createElement('img');
-        img.src = src;
+        img.src = optimizeThumbUrl(src, 256);
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -215,7 +228,7 @@
       });
 
       const img = document.createElement('img');
-      img.src = brand.logo;
+      img.src = optimizeThumbUrl(brand.logo, 128);
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -359,7 +372,7 @@
     }
 
     const img = document.createElement('img');
-    img.src = item.thumb || item.media;
+    img.src = optimizeThumbUrl(item.thumb || item.media, 384);
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
@@ -737,7 +750,7 @@
     });
   });
 
-  // 3D Liquid Glass Logo Tilt & Elastic Wiggle
+  // 3D Liquid Glass Logo Tilt & Elastic Wiggle (Idle-Sleep: 0% CPU/GPU when stationary or in gallery)
   function initLiquidLogo() {
     const el = document.getElementById('liquidLogo');
     if (!el) return;
@@ -753,28 +766,47 @@
     el.addEventListener('touchstart', triggerWiggle, { passive: true });
     el.addEventListener('animationend', () => el.classList.remove('is-wiggling'));
 
-    let targetX = 0, targetY = 0, curX = 0, curY = 0, velX = 0, velY = 0, phase = 0, rafId = 0;
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, velX = 0, velY = 0, rafId = 0, running = false;
+
+    const start = () => {
+      if (running || document.hidden || homeView.hidden) return;
+      running = true;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      if (!running) return;
+      running = false;
+      cancelAnimationFrame(rafId);
+    };
 
     window.addEventListener('mousemove', (e) => {
+      if (homeView.hidden) return;
       targetX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       targetY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      start();
     }, { passive: true });
 
     let baseBeta = null;
     window.addEventListener('deviceorientation', (e) => {
+      if (homeView.hidden) return;
       const gamma = e.gamma ?? 0;
       const beta = e.beta ?? 45;
       if (baseBeta === null) baseBeta = beta;
       targetX = Math.max(-1, Math.min(1, gamma / 35));
       targetY = Math.max(-1, Math.min(1, (beta - baseBeta) / 30));
+      start();
     }, { passive: true });
 
     const tick = () => {
-      phase += 0.018;
-      const goalX = targetX * 0.85 + Math.sin(phase) * 0.16;
-      const goalY = targetY * 0.85 + Math.cos(phase * 0.8) * 0.14;
-      velX = (velX + (goalX - curX) * 0.055) * 0.86;
-      velY = (velY + (goalY - curY) * 0.055) * 0.86;
+      if (!running || document.hidden || homeView.hidden) {
+        stop();
+        return;
+      }
+      const dx = targetX * 0.85 - curX;
+      const dy = targetY * 0.85 - curY;
+      velX = (velX + dx * 0.08) * 0.82;
+      velY = (velY + dy * 0.08) * 0.82;
       curX += velX;
       curY += velY;
 
@@ -782,15 +814,17 @@
       el.style.setProperty('--logo-rot-y', `${(curX * 11).toFixed(2)}deg`);
       el.style.setProperty('--logo-prism-x', `${(curX * 5.5).toFixed(2)}px`);
       el.style.setProperty('--logo-prism-y', `${(curY * 4.2).toFixed(2)}px`);
+
+      if (Math.abs(velX) < 0.0008 && Math.abs(velY) < 0.0008 && Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) {
+        stop();
+        return;
+      }
       rafId = requestAnimationFrame(tick);
     };
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(rafId);
-      else rafId = requestAnimationFrame(tick);
+      if (document.hidden) stop();
     });
-
-    rafId = requestAnimationFrame(tick);
   }
 
   // Sticky Fast Contact FAB

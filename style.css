@@ -103,14 +103,14 @@ video {
   border-radius: 999px;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%),
-    rgba(20, 16, 32, 0.42);
-  backdrop-filter: blur(14px) saturate(190%);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
+    rgba(20, 16, 32, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-top: 1px solid rgba(255, 255, 255, 0.42);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45),
-    0 16px 40px rgba(0, 0, 0, 0.45);
+    0 14px 32px rgba(0, 0, 0, 0.45);
 }
 
 .flag-group {
@@ -259,10 +259,7 @@ video {
 }
 
 .wsod-liquid-logo-main {
-  filter:
-    drop-shadow(0 0 18px rgba(186, 75, 255, 0.38))
-    drop-shadow(0 0 34px rgba(0, 225, 255, 0.22))
-    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
 }
 
 @keyframes wsodElasticWiggle {
@@ -284,15 +281,13 @@ video {
   padding: 10px 14px;
   border-radius: 999px;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 100%),
-    rgba(18, 14, 28, 0.44);
-  backdrop-filter: blur(14px) saturate(195%);
-  -webkit-backdrop-filter: blur(14px) saturate(195%);
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(18, 14, 28, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-top: 1px solid rgba(255, 255, 255, 0.42);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.42),
-    0 18px 42px rgba(0, 0, 0, 0.48);
+    0 16px 36px rgba(0, 0, 0, 0.48);
 }
 
 .dock-btn {
@@ -397,21 +392,20 @@ video {
   cursor: pointer;
   border-radius: 28px;
   overflow: hidden;
+  contain: layout paint style;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-top: 1px solid rgba(255, 255, 255, 0.38);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.018) 100%),
-    rgba(18, 14, 28, 0.32);
-  backdrop-filter: blur(12px) saturate(195%);
-  -webkit-backdrop-filter: blur(12px) saturate(195%);
+    rgba(18, 14, 28, 0.72);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.44),
     inset 0 -1px 1px 0 rgba(0, 0, 0, 0.35),
-    0 20px 50px rgba(0, 0, 0, 0.45);
+    0 18px 42px rgba(0, 0, 0, 0.45);
   transition:
-    transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    border-color 260ms ease,
-    box-shadow 260ms ease;
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .reference-folder-v2::before {
@@ -497,13 +491,11 @@ video {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.78);
-  background: rgba(16, 14, 28, 0.52);
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(16, 14, 28, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition:
-    transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
     background 200ms ease,
     color 200ms ease,
     border-color 200ms ease;
@@ -534,18 +526,16 @@ video {
   color: #ffffff;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 100%),
-    rgba(16, 14, 28, 0.55);
+    rgba(16, 14, 28, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-top: 1px solid rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(14px) saturate(190%);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
   box-shadow:
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.5),
-    0 14px 32px rgba(0, 0, 0, 0.45);
+    0 14px 28px rgba(0, 0, 0, 0.45);
   transition:
-    transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 260ms ease,
-    background 260ms ease;
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms ease,
+    background 220ms ease;
 }
 
 .card-icon-badge svg {
@@ -663,13 +653,11 @@ video {
   justify-content: center;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%),
-    rgba(18, 14, 28, 0.46);
+    rgba(18, 14, 28, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.34);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 200ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 200ms ease;
 }
 
 .brand-orb:hover {
@@ -705,15 +693,13 @@ video {
   color: rgba(255, 255, 255, 0.84);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%),
-    rgba(18, 14, 28, 0.42);
+    rgba(18, 14, 28, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-top: 1px solid rgba(255, 255, 255, 0.36);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 10px 24px rgba(0, 0, 0, 0.36);
-  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease, border-color 200ms ease;
+    0 8px 20px rgba(0, 0, 0, 0.36);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease, border-color 200ms ease;
 }
 
 .social-orb svg {
@@ -883,11 +869,14 @@ video {
   overflow: hidden;
   aspect-ratio: 9 / 16;
   cursor: pointer;
-  background: rgba(18, 16, 30, 0.65);
+  contain: layout paint style;
+  content-visibility: auto;
+  contain-intrinsic-size: 240px 420px;
+  background: rgba(18, 16, 30, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
-  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 220ms ease, box-shadow 240ms ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 200ms ease;
 }
 
 .media-tile.is-landscape {
@@ -920,19 +909,17 @@ video {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  background: rgba(14, 12, 24, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background 200ms ease;
+  background: rgba(12, 10, 22, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease;
 }
 
 .tile-play-badge svg {
@@ -1023,9 +1010,9 @@ video {
 .lightbox-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(4, 4, 10, 0.88);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: rgba(4, 4, 10, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .lightbox-topbar {
@@ -1046,12 +1033,10 @@ video {
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  background: rgba(22, 18, 36, 0.78);
+  background: rgba(22, 18, 36, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), background 200ms ease;
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease;
 }
 
 .lb-btn:hover,
@@ -1360,15 +1345,13 @@ video {
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.26);
   border-top: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(18, 16, 30, 0.86);
-  backdrop-filter: blur(14px) saturate(190%);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  background: rgba(18, 16, 30, 0.92);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.42),
-    0 12px 26px rgba(0, 0, 0, 0.48);
+    0 12px 24px rgba(0, 0, 0, 0.48);
   opacity: 0;
   transform: translateY(18px) scale(0.6);
-  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease;
 }
 
 .fab-action svg {
