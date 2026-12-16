@@ -48,6 +48,7 @@
   const lbDescHandle = document.getElementById('lbDescHandle');
   const lbDescTray = document.getElementById('lbDescTray');
   let brandLogoMap = new Map();
+  let modelMap = new Map();
   let descOpen = false;
 
   function countryToLang(code) {
@@ -245,6 +246,12 @@
     catalog.brands.forEach((b) => {
       if (b.id && b.logo) brandLogoMap.set(b.id, b);
     });
+    modelMap = new Map();
+    if (Array.isArray(catalog.models)) {
+      catalog.models.forEach((m) => {
+        if (m.id) modelMap.set(m.id, m);
+      });
+    }
     const withMedia = catalog.brands.filter((b) => b.logo);
     if (withMedia.length === 0) return;
 
@@ -435,7 +442,63 @@
     return card;
   }
 
-  function openCategory(cat, filterBrandId = null) {
+  function createModelFolderCard(cat, model, items) {
+    const card = document.createElement('div');
+    card.className = 'brand-folder-card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', model.slug || 'Model folder');
+
+    const coverSrc = model.avatar || (items[0] && (items[0].thumb || items[0].media)) || '';
+    const coverImg = document.createElement('img');
+    coverImg.className = 'brand-folder-cover';
+    setImgWithFallback(coverImg, coverSrc, 384);
+    coverImg.alt = '';
+    coverImg.loading = 'lazy';
+    coverImg.decoding = 'async';
+    card.appendChild(coverImg);
+
+    const personIcon = document.createElement('span');
+    personIcon.className = 'brand-folder-stack-icon';
+    personIcon.setAttribute('aria-hidden', 'true');
+    personIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>';
+    card.appendChild(personIcon);
+
+    const peekDeck = document.createElement('div');
+    peekDeck.className = 'folder-peek-deck';
+    peekDeck.setAttribute('aria-hidden', 'true');
+    const peekUrls = items.slice(0, 3).map((x) => x.thumb || x.media).filter(Boolean);
+    while (peekUrls.length > 0 && peekUrls.length < 3) peekUrls.push(peekUrls[0]);
+    peekUrls.slice(0, 3).forEach((src, i) => {
+      const pCard = document.createElement('div');
+      pCard.className = `folder-peek-card folder-peek-card-${i + 1}`;
+      const pImg = document.createElement('img');
+      setImgWithFallback(pImg, src, 256);
+      pImg.alt = '';
+      pImg.loading = 'lazy';
+      pImg.decoding = 'async';
+      pCard.appendChild(pImg);
+      peekDeck.appendChild(pCard);
+    });
+    card.appendChild(peekDeck);
+
+    card.appendChild(createCollabPill(null));
+
+    const openFn = () => {
+      window.location.hash = `${cat}/model/${encodeURIComponent(model.id)}`;
+    };
+    card.addEventListener('click', openFn);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFn();
+      }
+    });
+
+    return card;
+  }
+
+  function openCategory(cat, filterBrandId = null, filterModelId = null) {
     if (!catalog || !catalog.items) return;
     stopActiveAudio();
     activeRouteKey = cat;
@@ -456,21 +519,78 @@
     }
     updateExplorerMiniTitle();
 
-    individualsContainer = document.createElement('div');
-    individualsContainer.className = 'explorer-grid';
-    explorerGrid.appendChild(individualsContainer);
-
     if (filterBrandId) {
+      individualsContainer = document.createElement('div');
+      individualsContainer.className = 'explorer-grid';
+      explorerGrid.appendChild(individualsContainer);
       activeItems = sortItemsByRatio(rawItems.filter((it) => it.brandId === filterBrandId));
       appendNextBatch();
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
 
-    // Group items from the same client brand into clean Client Folders (when a brand has 2+ items)
+    if (filterModelId) {
+      individualsContainer = document.createElement('div');
+      individualsContainer.className = 'explorer-grid';
+      explorerGrid.appendChild(individualsContainer);
+      activeItems = sortItemsByRatio(rawItems.filter((it) => it.modelId === filterModelId));
+      appendNextBatch();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    // In Photo (#foto): group PersonModel folders FIRST
+    const byModel = new Map();
+    const afterModels = [];
+    if (cat === 'foto') {
+      rawItems.forEach((it) => {
+        if (it.modelId && modelMap.has(it.modelId)) {
+          if (!byModel.has(it.modelId)) byModel.set(it.modelId, []);
+          byModel.get(it.modelId).push(it);
+        } else {
+          afterModels.push(it);
+        }
+      });
+    } else {
+      afterModels.push(...rawItems);
+    }
+
+    const modelEntries = [];
+    byModel.forEach((items, modelId) => {
+      if (items.length >= 2) {
+        modelEntries.push({ model: modelMap.get(modelId), items });
+      } else {
+        afterModels.push(...items);
+      }
+    });
+    modelEntries.sort((a, b) => b.items.length - a.items.length);
+
+    if (modelEntries.length > 0) {
+      const modelSection = document.createElement('div');
+      modelSection.className = 'ratio-group';
+
+      const mDiv = document.createElement('div');
+      mDiv.className = 'ratio-divider';
+      mDiv.setAttribute('aria-hidden', 'true');
+      const mSign = document.createElement('span');
+      mSign.className = 'ratio-sign';
+      mSign.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>';
+      mDiv.appendChild(mSign);
+      modelSection.appendChild(mDiv);
+
+      const modelGrid = document.createElement('div');
+      modelGrid.className = 'brand-folders-grid';
+      modelEntries.forEach(({ model, items }) => {
+        modelGrid.appendChild(createModelFolderCard(cat, model, items));
+      });
+      modelSection.appendChild(modelGrid);
+      explorerGrid.appendChild(modelSection);
+    }
+
+    // Group remaining items by client brand (2+ items -> Client Brand Folder below individuals)
     const byBrand = new Map();
     const singles = [];
-    rawItems.forEach((it) => {
+    afterModels.forEach((it) => {
       if (it.brandId && brandLogoMap.has(it.brandId)) {
         if (!byBrand.has(it.brandId)) byBrand.set(it.brandId, []);
         byBrand.get(it.brandId).push(it);
@@ -490,7 +610,11 @@
 
     folderEntries.sort((a, b) => b.items.length - a.items.length);
 
-    // Individual items FIRST
+    // Individual items container (placed AFTER model folders in #foto, FIRST in other categories)
+    individualsContainer = document.createElement('div');
+    individualsContainer.className = 'explorer-grid';
+    explorerGrid.appendChild(individualsContainer);
+
     activeItems = sortItemsByRatio(singles);
     appendNextBatch();
 
@@ -946,7 +1070,12 @@
     }
     const catBrandMatch = raw.match(/^([a-z-]+)\/brand\/(.+)$/);
     if (catBrandMatch && VALID_CATS.has(catBrandMatch[1])) {
-      openCategory(catBrandMatch[1], decodeURIComponent(catBrandMatch[2]));
+      openCategory(catBrandMatch[1], decodeURIComponent(catBrandMatch[2]), null);
+      return;
+    }
+    const catModelMatch = raw.match(/^([a-z-]+)\/model\/(.+)$/);
+    if (catModelMatch && VALID_CATS.has(catModelMatch[1])) {
+      openCategory(catModelMatch[1], null, decodeURIComponent(catModelMatch[2]));
       return;
     }
     if (raw.startsWith('brand/')) {
@@ -980,9 +1109,9 @@
 
   explorerBackBtn?.addEventListener('click', () => {
     const raw = (window.location.hash || '').replace(/^#/, '');
-    const catBrandMatch = raw.match(/^([a-z-]+)\/brand\/.+$/);
-    if (catBrandMatch && VALID_CATS.has(catBrandMatch[1])) {
-      window.location.hash = catBrandMatch[1];
+    const subMatch = raw.match(/^([a-z-]+)\/(brand|model)\/.+$/);
+    if (subMatch && VALID_CATS.has(subMatch[1])) {
+      window.location.hash = subMatch[1];
     } else {
       window.location.hash = '';
     }
