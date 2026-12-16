@@ -208,6 +208,7 @@
     'everydentalcare.webp': 'assets/websites/everydentalcare.webp',
     'shop-filtre-md.webp': 'assets/websites/shop-filtre-md.webp',
     'wsod-online.webp': 'assets/websites/wsod-online.webp',
+    'wsod-online-v2.webp': 'assets/websites/wsod-online.webp',
   };
 
   function resolveWebsiteHero(rawUrl) {
