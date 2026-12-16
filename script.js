@@ -545,17 +545,34 @@
     lbDescTray?.setAttribute('aria-hidden', descOpen ? 'false' : 'true');
   }
 
+  const TIP_LABELS = {
+    en: { wsod: 'Made by WSOD.PROD', brand: 'Client', top: 'Top Pick', ai: 'AI Production', before: 'Before / After', wa: 'Order on WhatsApp', call: 'Call now' },
+    ru: { wsod: 'Сделано WSOD.PROD', brand: 'Клиент', top: 'Топ проект', ai: 'AI Продакшн', before: 'До / После', wa: 'Заказать в WhatsApp', call: 'Позвонить' },
+    fr: { wsod: 'Créé par WSOD.PROD', brand: 'Client', top: 'Top Projet', ai: 'Production IA', before: 'Avant / Après', wa: 'Commander (WhatsApp)', call: 'Appeler' },
+    ro: { wsod: 'Făcut de WSOD.PROD', brand: 'Client', top: 'Top Proiect', ai: 'Producție AI', before: 'Înainte / După', wa: 'Comandă pe WhatsApp', call: 'Sună acum' },
+  };
+
+  function getFormatLabel(fmt) {
+    const f = String(fmt || '').toLowerCase();
+    if (f.includes('16x9') || f.includes('landscape')) return '16:9';
+    if (f.includes('1x1') || f.includes('square')) return '1:1';
+    return '9:16';
+  }
+
   function populateVisualDescription(item, mediaImgEl) {
     if (!lbDescTray) return;
     lbDescTray.innerHTML = '';
+    const tips = TIP_LABELS[currentLang] || TIP_LABELS.en;
+    const catLabels = SECTION_LABELS[currentLang] || SECTION_LABELS.en;
 
-    // 0. Made by WSOD.PROD visual signature (3D WSOD logo + verified checkmark)
+    // 0. Made by WSOD.PROD visual signature (clickable -> wsod.cloud)
     const wsodLink = document.createElement('a');
     wsodLink.className = 'sign-chip sign-chip-action sign-chip-wsod';
     wsodLink.href = buildWsodUrl(currentLang, '');
     wsodLink.target = '_blank';
     wsodLink.rel = 'noopener noreferrer';
-    wsodLink.setAttribute('aria-label', 'Made by WSOD.PROD');
+    wsodLink.setAttribute('data-tip', tips.wsod);
+    wsodLink.setAttribute('aria-label', tips.wsod);
     wsodLink.innerHTML = '<img src="assets/wsod-3d-glass-transparent-320.avif" alt="" /><span class="sign-verified-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>';
     lbDescTray.appendChild(wsodLink);
 
@@ -571,9 +588,10 @@
       const bBtn = document.createElement('button');
       bBtn.type = 'button';
       bBtn.className = 'sign-chip sign-chip-brand';
-      bBtn.setAttribute('aria-label', brand.slug || 'Brand');
+      bBtn.setAttribute('data-tip', tips.brand);
+      bBtn.setAttribute('aria-label', tips.brand);
       const bImg = document.createElement('img');
-      bImg.src = brand.logo;
+      setImgWithFallback(bImg, brand.logo, 128);
       bImg.alt = '';
       bBtn.appendChild(bImg);
       bBtn.addEventListener('click', () => {
@@ -583,18 +601,26 @@
       lbDescTray.appendChild(bBtn);
     }
 
-    // 2. Category icon sign
+    // 2. Category icon sign (clickable -> jump to category)
     if (item.cat && CAT_ICONS[item.cat]) {
-      const cChip = document.createElement('span');
-      cChip.className = 'sign-chip';
-      cChip.setAttribute('aria-hidden', 'true');
+      const cChip = document.createElement('button');
+      cChip.type = 'button';
+      cChip.className = 'sign-chip sign-chip-action';
+      const cLabel = catLabels[item.cat] || item.cat;
+      cChip.setAttribute('data-tip', cLabel);
+      cChip.setAttribute('aria-label', cLabel);
       cChip.innerHTML = CAT_ICONS[item.cat];
+      cChip.addEventListener('click', () => {
+        closeLightbox();
+        window.location.hash = item.cat;
+      });
       lbDescTray.appendChild(cChip);
     }
 
-    // 3. Aspect ratio / Format sign (9:16 phone / 16:9 wide / 1:1 square)
+    // 3. Aspect ratio / Format sign (9:16 / 16:9 / 1:1)
     const fChip = document.createElement('span');
     fChip.className = 'sign-chip';
+    fChip.setAttribute('data-tip', getFormatLabel(item.fmt));
     fChip.setAttribute('aria-hidden', 'true');
     fChip.innerHTML = getFormatIcon(item.fmt);
     lbDescTray.appendChild(fChip);
@@ -603,6 +629,7 @@
     if (item.ai) {
       const aiChip = document.createElement('span');
       aiChip.className = 'sign-chip sign-chip-ai';
+      aiChip.setAttribute('data-tip', tips.ai);
       aiChip.setAttribute('aria-hidden', 'true');
       aiChip.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2Zm7 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/></svg>';
       lbDescTray.appendChild(aiChip);
@@ -612,6 +639,7 @@
     if (item.featured) {
       const hotChip = document.createElement('span');
       hotChip.className = 'sign-chip sign-chip-hot';
+      hotChip.setAttribute('data-tip', tips.top);
       hotChip.setAttribute('aria-hidden', 'true');
       hotChip.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.8 2.4c.4 2.9-1.5 4.8-2.8 6.2-1.4 1.5-2.5 3-2.5 5.4a5 5 0 0 0 10 0c0-3.1-1.8-5.4-3.2-7.1-.3 1.4-1 2.2-1.9 2.6.9-2.2 1.2-4.7.4-7.1Z"/></svg>';
       lbDescTray.appendChild(hotChip);
@@ -623,7 +651,8 @@
       const baBtn = document.createElement('button');
       baBtn.type = 'button';
       baBtn.className = 'sign-chip sign-chip-action sign-chip-before';
-      baBtn.setAttribute('aria-label', 'Compare before and after');
+      baBtn.setAttribute('data-tip', tips.before);
+      baBtn.setAttribute('aria-label', tips.before);
       baBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/></svg>';
       baBtn.addEventListener('click', () => {
         showingBefore = !showingBefore;
@@ -647,7 +676,8 @@
     waLink.href = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(msg)}`;
     waLink.target = '_blank';
     waLink.rel = 'noopener noreferrer';
-    waLink.setAttribute('aria-label', 'WhatsApp');
+    waLink.setAttribute('data-tip', tips.wa);
+    waLink.setAttribute('aria-label', tips.wa);
     waLink.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2a9.94 9.94 0 0 0-8.6 14.92L2 22l5.23-1.37A9.94 9.94 0 1 0 12.03 2Zm0 18.18a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.1.81.83-3.02-.2-.31a8.24 8.24 0 1 1 7 3.85Zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.22-.08-.39-.12-.55.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.17 0-.44.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.13.17 1.75 2.67 4.24 3.74.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29Z"/></svg>';
     lbDescTray.appendChild(waLink);
 
@@ -655,7 +685,8 @@
     const callLink = document.createElement('a');
     callLink.className = 'sign-chip sign-chip-action sign-chip-call';
     callLink.href = 'tel:+40727205689';
-    callLink.setAttribute('aria-label', 'Call');
+    callLink.setAttribute('data-tip', tips.call);
+    callLink.setAttribute('aria-label', tips.call);
     callLink.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z"/></svg>';
     lbDescTray.appendChild(callLink);
   }
