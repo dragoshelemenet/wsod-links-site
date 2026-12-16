@@ -35,6 +35,12 @@
   const lightbox = document.getElementById('lightbox');
   const lightboxStage = document.getElementById('lightboxStage');
   const lbExternal = document.getElementById('lbExternal');
+  const lbInfoBtn = document.getElementById('lbInfoBtn');
+  const lbDescWrap = document.getElementById('lbDescWrap');
+  const lbDescHandle = document.getElementById('lbDescHandle');
+  const lbDescTray = document.getElementById('lbDescTray');
+  let brandLogoMap = new Map();
+  let descOpen = false;
 
   function countryToLang(code) {
     const cc = String(code || '').trim().toUpperCase();
@@ -190,6 +196,10 @@
 
   function populateBrandsStrip() {
     if (!catalog || !Array.isArray(catalog.brands) || !brandsTrack || !brandsSection) return;
+    brandLogoMap = new Map();
+    catalog.brands.forEach((b) => {
+      if (b.id && b.logo) brandLogoMap.set(b.id, b);
+    });
     const withMedia = catalog.brands.filter((b) => b.logo);
     if (withMedia.length === 0) return;
 
@@ -234,12 +244,52 @@
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   const ICON_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/></svg>';
 
+  function getRatioBucket(item) {
+    const f = String(item.fmt || '').toLowerCase();
+    if (f.includes('16x9') || f.includes('landscape') || item.cat === 'website') return 'landscape';
+    if (f.includes('1x1') || f.includes('square') || item.cat === 'audio' || item.cat === 'grafica') return 'square';
+    return 'portrait';
+  }
+
+  function sortItemsByRatio(items) {
+    const order = { portrait: 0, square: 1, landscape: 2 };
+    return [...items].sort((a, b) => order[getRatioBucket(a)] - order[getRatioBucket(b)]);
+  }
+
+  let currentRatioContainers = {};
+
+  function getOrCreateRatioGrid(bucket) {
+    if (currentRatioContainers[bucket]) return currentRatioContainers[bucket];
+
+    const section = document.createElement('div');
+    section.className = 'ratio-group';
+
+    const divider = document.createElement('div');
+    divider.className = 'ratio-divider';
+    divider.setAttribute('aria-hidden', 'true');
+
+    const sign = document.createElement('span');
+    sign.className = 'ratio-sign';
+    sign.innerHTML = getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16');
+    divider.appendChild(sign);
+    section.appendChild(divider);
+
+    const grid = document.createElement('div');
+    grid.className = `ratio-grid ratio-grid-${bucket}`;
+    section.appendChild(grid);
+
+    explorerGrid.appendChild(section);
+    currentRatioContainers[bucket] = grid;
+    return grid;
+  }
+
   function openCategory(cat) {
     if (!catalog || !catalog.items) return;
     stopActiveAudio();
     activeRouteKey = cat;
-    activeItems = catalog.items[cat] || [];
+    activeItems = sortItemsByRatio(catalog.items[cat] || []);
     renderedCount = 0;
+    currentRatioContainers = {};
 
     homeView.hidden = true;
     explorerView.hidden = false;
@@ -273,8 +323,9 @@
       });
     });
 
-    activeItems = all.length > 0 ? all : (catalog.items.foto || []).slice(0, 24);
+    activeItems = sortItemsByRatio(all.length > 0 ? all : (catalog.items.foto || []).slice(0, 24));
     renderedCount = 0;
+    currentRatioContainers = {};
 
     homeView.hidden = true;
     explorerView.hidden = false;
@@ -300,9 +351,10 @@
   function createMediaTile(item, index) {
     const tile = document.createElement('div');
     tile.className = 'media-tile';
-    if (item.cat === 'website' || (item.fmt && item.fmt.includes('16x9'))) {
+    const bucket = getRatioBucket(item);
+    if (bucket === 'landscape') {
       tile.classList.add('is-landscape');
-    } else if (item.cat === 'grafica' || item.cat === 'audio') {
+    } else if (bucket === 'square') {
       tile.classList.add('is-square');
     }
 
@@ -395,12 +447,13 @@
 
   function appendNextBatch() {
     if (renderedCount >= activeItems.length) return;
-    const frag = document.createDocumentFragment();
     const end = Math.min(renderedCount + 24, activeItems.length);
     for (let i = renderedCount; i < end; i++) {
-      frag.appendChild(createMediaTile(activeItems[i], i));
+      const item = activeItems[i];
+      const bucket = getRatioBucket(item);
+      const grid = getOrCreateRatioGrid(bucket);
+      grid.appendChild(createMediaTile(item, i));
     }
-    explorerGrid.appendChild(frag);
     renderedCount = end;
   }
 
@@ -414,8 +467,152 @@
   }
 
   // =========================
-  // FULLSCREEN LIGHTBOX
+  // FULLSCREEN LIGHTBOX + ZERO-TEXT VISUAL DESCRIPTION SIGNS
   // =========================
+  const CAT_ICONS = {
+    video: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5l1.5 3h-3l-1.5-3h-3l1.5 3h-3L9.5 4h-3L8 7H5L3.8 4.6A2 2 0 0 1 4 4Zm6.25 6.8a.75.75 0 0 1 1.13-.65l4.5 2.65a.75.75 0 0 1 0 1.3l-4.5 2.65a.75.75 0 0 1-1.13-.65v-5.3Z"/></svg>',
+    foto: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.3 3.5A2 2 0 0 0 7.7 4.3L6.6 6H4.5A2.5 2.5 0 0 0 2 8.5v9A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 19.5 6h-2.1l-1.1-1.7a2 2 0 0 0-1.6-.8H9.3ZM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"/></svg>',
+    grafica: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5C6.75 2.5 2.5 6.53 2.5 11.5c0 4.97 4.25 9 9.5 9 1.24 0 2.25-1.01 2.25-2.25 0-.58-.22-1.11-.58-1.51a1.5 1.5 0 0 1 1.12-2.49h1.71c2.76 0 5-2.13 5-4.75 0-3.87-4.25-7-9.5-7Z"/></svg>',
+    website: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3.5A2.5 2.5 0 0 0 1.5 6v9A2.5 2.5 0 0 0 4 17.5h6.5v1.8H7.75a.95.95 0 0 0 0 1.9h8.5a.95.95 0 0 0 0-1.9H13.5v-1.8H20a2.5 2.5 0 0 0 2.5-2.5V6A2.5 2.5 0 0 0 20 3.5H4Z"/></svg>',
+    audio: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v5.25A2.75 2.75 0 0 0 5.75 20h1.5A1.75 1.75 0 0 0 9 18.25v-4.5A1.75 1.75 0 0 0 7.25 12H5.06a7 7 0 0 1 13.88 0h-2.19A1.75 1.75 0 0 0 15 13.75v4.5A1.75 1.75 0 0 0 16.75 20h1.5A2.75 2.75 0 0 0 21 17.25V12a9 9 0 0 0-9-9Z"/></svg>',
+    'meta-ads': '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.8 3.6a1.1 1.1 0 0 0-1.14-.05L10.5 7.75H5.5A2.5 2.5 0 0 0 3 10.25v2.5a2.5 2.5 0 0 0 2.5 2.5h.45l1.3 4.35a1.25 1.25 0 0 0 1.2.9h1.65a1.1 1.1 0 0 0 1.05-1.42l-1.12-3.83h.47l8.16 4.2a1.1 1.1 0 0 0 1.6-.98V4.53a1.1 1.1 0 0 0-.46-.93Z"/></svg>',
+  };
+
+  function getFormatIcon(fmt) {
+    const f = String(fmt || '').toLowerCase();
+    if (f.includes('16x9') || f.includes('landscape')) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/></svg>';
+    }
+    if (f.includes('1x1') || f.includes('square')) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke-linecap="round"/></svg>';
+  }
+
+  function setDescOpen(open) {
+    descOpen = Boolean(open);
+    lbDescWrap?.classList.toggle('is-open', descOpen);
+    lbInfoBtn?.classList.toggle('is-active', descOpen);
+    lbInfoBtn?.setAttribute('aria-expanded', descOpen ? 'true' : 'false');
+    lbDescHandle?.setAttribute('aria-expanded', descOpen ? 'true' : 'false');
+    lbDescTray?.setAttribute('aria-hidden', descOpen ? 'false' : 'true');
+  }
+
+  function populateVisualDescription(item, mediaImgEl) {
+    if (!lbDescTray) return;
+    lbDescTray.innerHTML = '';
+
+    // 0. Made by WSOD.PROD visual signature (3D WSOD logo + verified checkmark)
+    const wsodLink = document.createElement('a');
+    wsodLink.className = 'sign-chip sign-chip-action sign-chip-wsod';
+    wsodLink.href = buildWsodUrl(currentLang, '');
+    wsodLink.target = '_blank';
+    wsodLink.rel = 'noopener noreferrer';
+    wsodLink.setAttribute('aria-label', 'Made by WSOD.PROD');
+    wsodLink.innerHTML = '<img src="assets/wsod-3d-glass-transparent-320.avif" alt="" /><span class="sign-verified-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>';
+    lbDescTray.appendChild(wsodLink);
+
+    // 1. Arrow + Client Brand logo sign (WSOD.PROD -> Brand, clickable -> filter to that brand)
+    const brand = item.brandId ? brandLogoMap.get(item.brandId) : null;
+    if (brand && brand.logo) {
+      const arrowSpan = document.createElement('span');
+      arrowSpan.className = 'sign-arrow-mini';
+      arrowSpan.setAttribute('aria-hidden', 'true');
+      arrowSpan.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>';
+      lbDescTray.appendChild(arrowSpan);
+
+      const bBtn = document.createElement('button');
+      bBtn.type = 'button';
+      bBtn.className = 'sign-chip sign-chip-brand';
+      bBtn.setAttribute('aria-label', brand.slug || 'Brand');
+      const bImg = document.createElement('img');
+      bImg.src = brand.logo;
+      bImg.alt = '';
+      bBtn.appendChild(bImg);
+      bBtn.addEventListener('click', () => {
+        closeLightbox();
+        window.location.hash = `brand/${encodeURIComponent(brand.id)}`;
+      });
+      lbDescTray.appendChild(bBtn);
+    }
+
+    // 2. Category icon sign
+    if (item.cat && CAT_ICONS[item.cat]) {
+      const cChip = document.createElement('span');
+      cChip.className = 'sign-chip';
+      cChip.setAttribute('aria-hidden', 'true');
+      cChip.innerHTML = CAT_ICONS[item.cat];
+      lbDescTray.appendChild(cChip);
+    }
+
+    // 3. Aspect ratio / Format sign (9:16 phone / 16:9 wide / 1:1 square)
+    const fChip = document.createElement('span');
+    fChip.className = 'sign-chip';
+    fChip.setAttribute('aria-hidden', 'true');
+    fChip.innerHTML = getFormatIcon(item.fmt);
+    lbDescTray.appendChild(fChip);
+
+    // 4. AI Sparkles sign
+    if (item.ai) {
+      const aiChip = document.createElement('span');
+      aiChip.className = 'sign-chip sign-chip-ai';
+      aiChip.setAttribute('aria-hidden', 'true');
+      aiChip.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2Zm7 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/></svg>';
+      lbDescTray.appendChild(aiChip);
+    }
+
+    // 5. Featured Flame sign
+    if (item.featured) {
+      const hotChip = document.createElement('span');
+      hotChip.className = 'sign-chip sign-chip-hot';
+      hotChip.setAttribute('aria-hidden', 'true');
+      hotChip.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.8 2.4c.4 2.9-1.5 4.8-2.8 6.2-1.4 1.5-2.5 3-2.5 5.4a5 5 0 0 0 10 0c0-3.1-1.8-5.4-3.2-7.1-.3 1.4-1 2.2-1.9 2.6.9-2.2 1.2-4.7.4-7.1Z"/></svg>';
+      lbDescTray.appendChild(hotChip);
+    }
+
+    // 6. Before/After toggle sign (if item has beforeAiUrl)
+    if (item.before && mediaImgEl) {
+      let showingBefore = false;
+      const baBtn = document.createElement('button');
+      baBtn.type = 'button';
+      baBtn.className = 'sign-chip sign-chip-action sign-chip-before';
+      baBtn.setAttribute('aria-label', 'Compare before and after');
+      baBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/></svg>';
+      baBtn.addEventListener('click', () => {
+        showingBefore = !showingBefore;
+        baBtn.classList.toggle('is-showing-before', showingBefore);
+        mediaImgEl.src = showingBefore ? item.before : (item.media || item.thumb);
+      });
+      lbDescTray.appendChild(baBtn);
+    }
+
+    // Divider
+    const sep = document.createElement('span');
+    sep.className = 'sign-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    lbDescTray.appendChild(sep);
+
+    // 7. Fast Contact WhatsApp sign (pre-filled with project ref)
+    const waLink = document.createElement('a');
+    waLink.className = 'sign-chip sign-chip-action sign-chip-wa';
+    const refUrl = buildWsodUrl(currentLang, item.cat ? `/${item.cat}` : '');
+    const msg = `${WA_MESSAGES[currentLang]} (${refUrl})`;
+    waLink.href = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(msg)}`;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    waLink.setAttribute('aria-label', 'WhatsApp');
+    waLink.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12.04 3.5a8.5 8.5 0 0 0-7.38 12.71L3.5 20.5l4.4-1.15A8.5 8.5 0 1 0 12.04 3.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 8.9c.2-.5.45-.5.7-.5.2 0 .45 0 .65.5.25.55.8 1.9.85 2 .05.1.1.25 0 .4-.1.15-.15.25-.3.4-.15.15-.3.3-.45.45-.15.15-.3.3-.1.65.2.35.9 1.45 1.95 2.35 1.35 1.1 2.4 1.45 2.75 1.6.35.15.55.1.75-.1.2-.2.85-.95 1.05-1.3.2-.35.4-.3.65-.2.25.1 1.6.75 1.85.9.25.15.45.2.5.35.05.15.05.85-.25 1.65-.3.8-1.7 1.5-2.35 1.6-.65.1-1.45.15-2.35-.15-.55-.2-1.25-.4-2.15-.8-3.8-1.65-6.25-5.5-6.45-5.75-.2-.25-1.55-2.05-1.55-3.9 0-1.85.95-2.75 1.3-3.15Z" fill="currentColor"/></svg>';
+    lbDescTray.appendChild(waLink);
+
+    // 8. Fast Call sign
+    const callLink = document.createElement('a');
+    callLink.className = 'sign-chip sign-chip-action sign-chip-call';
+    callLink.href = 'tel:+40727205689';
+    callLink.setAttribute('aria-label', 'Call');
+    callLink.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z"/></svg>';
+    lbDescTray.appendChild(callLink);
+  }
+
   function openLightbox(index) {
     if (index < 0 || index >= activeItems.length) return;
     lightboxIndex = index;
@@ -423,6 +620,7 @@
 
     lightboxStage.innerHTML = '';
     const isVideo = item.type === 'video' || (item.media && /\.(mp4|mov|webm)(\?|$)/i.test(item.media));
+    let mediaImgEl = null;
 
     if (isVideo && item.media) {
       const video = document.createElement('video');
@@ -438,6 +636,7 @@
       img.src = item.media || item.thumb;
       img.alt = '';
       lightboxStage.appendChild(img);
+      mediaImgEl = img;
     }
 
     if (lbExternal) {
@@ -445,16 +644,23 @@
       lbExternal.setAttribute('href', buildWsodUrl(currentLang, route));
     }
 
+    populateVisualDescription(item, mediaImgEl);
+    setDescOpen(false);
+
     lightbox.hidden = false;
     document.body.classList.add('no-scroll');
   }
 
   function closeLightbox() {
+    setDescOpen(false);
     lightboxStage.innerHTML = '';
     lightbox.hidden = true;
     lightboxIndex = -1;
     document.body.classList.remove('no-scroll');
   }
+
+  lbInfoBtn?.addEventListener('click', () => setDescOpen(!descOpen));
+  lbDescHandle?.addEventListener('click', () => setDescOpen(!descOpen));
 
   function stepLightbox(delta) {
     if (lightboxIndex < 0 || activeItems.length === 0) return;

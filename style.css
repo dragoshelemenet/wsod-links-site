@@ -795,8 +795,11 @@ video {
 .explorer-tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 6px 6px;
+  margin: -6px 0;
   overflow-x: auto;
+  overflow-y: visible;
   scrollbar-width: none;
 }
 
@@ -814,16 +817,71 @@ video {
 }
 
 .explorer-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ratio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ratio-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ratio-divider::before,
+.ratio-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+}
+
+.ratio-sign {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ratio-sign svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ratio-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
+}
+
+.ratio-grid-portrait {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ratio-grid-square {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ratio-grid-landscape {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .media-tile {
   position: relative;
   border-radius: 22px;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 9 / 16;
   cursor: pointer;
   background: rgba(18, 16, 30, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -833,7 +891,7 @@ video {
 }
 
 .media-tile.is-landscape {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
 }
 
 .media-tile.is-square {
@@ -1040,11 +1098,234 @@ video {
 .lightbox-stage img,
 .lightbox-stage video {
   max-width: 100%;
-  max-height: 86svh;
+  max-height: 82svh;
   border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
   background: #08080e;
+}
+
+.lb-info-btn.is-active {
+  border-color: rgba(0, 230, 255, 0.85);
+  background: linear-gradient(135deg, rgba(155, 92, 255, 0.55), rgba(0, 230, 255, 0.4));
+  box-shadow: 0 0 20px rgba(0, 230, 255, 0.4);
+}
+
+/* Visual Zero-Text Description Drawer (Signs Only) */
+.lb-desc-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 126;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+
+.lb-desc-handle {
+  width: 54px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%),
+    rgba(18, 15, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-top: 1px solid rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(14px) saturate(190%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 200ms ease;
+}
+
+.lb-desc-handle:hover {
+  transform: translateY(-2px) scale(1.06);
+  border-color: rgba(0, 230, 255, 0.7);
+}
+
+.lb-desc-handle svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lb-desc-wrap.is-open .lb-desc-handle svg {
+  transform: rotate(180deg);
+}
+
+.lb-desc-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%),
+    rgba(16, 13, 28, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(18px) saturate(200%);
+  -webkit-backdrop-filter: blur(18px) saturate(200%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    0 18px 46px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translateY(18px) scale(0.92);
+  pointer-events: none;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  overflow: hidden;
+  transition:
+    opacity 240ms ease,
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    max-height 320ms ease,
+    padding 260ms ease;
+}
+
+.lb-desc-wrap.is-open .lb-desc-tray {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  max-height: 140px;
+  padding: 10px 14px;
+  border-width: 1px;
+}
+
+.sign-chip {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.sign-chip svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sign-chip-brand {
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sign-chip-brand img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+
+.sign-chip-brand:hover,
+.sign-chip-action:hover {
+  transform: translateY(-2px) scale(1.1);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.sign-chip-ai {
+  color: #00e6ff;
+  background: radial-gradient(circle at 30% 30%, rgba(0, 230, 255, 0.3), rgba(155, 92, 255, 0.24));
+  border-color: rgba(0, 230, 255, 0.55);
+  box-shadow: 0 0 16px rgba(0, 230, 255, 0.28);
+}
+
+.sign-chip-hot {
+  color: #ff5cb8;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 60, 180, 0.32), rgba(255, 160, 60, 0.2));
+  border-color: rgba(255, 92, 184, 0.55);
+  box-shadow: 0 0 16px rgba(255, 60, 180, 0.28);
+}
+
+.sign-chip-wa {
+  color: #ffffff;
+  background: radial-gradient(circle at 30% 25%, rgba(37, 211, 102, 0.55), rgba(14, 30, 22, 0.9));
+  border-color: rgba(37, 211, 102, 0.68);
+}
+
+.sign-chip-call {
+  color: #ffffff;
+  background: radial-gradient(circle at 30% 25%, rgba(155, 92, 255, 0.58), rgba(24, 16, 40, 0.9));
+  border-color: rgba(175, 120, 255, 0.65);
+}
+
+.sign-chip-before.is-showing-before {
+  border-color: #00e6ff;
+  color: #00e6ff;
+  box-shadow: 0 0 16px rgba(0, 230, 255, 0.45);
+}
+
+.sign-chip-wsod {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 4px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(155, 92, 255, 0.42), rgba(0, 230, 255, 0.2)),
+    rgba(18, 14, 34, 0.9);
+  border-color: rgba(0, 230, 255, 0.65);
+  box-shadow: 0 0 18px rgba(155, 92, 255, 0.42);
+}
+
+.sign-chip-wsod img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sign-verified-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #00e6ff;
+  color: #05050a;
+  border: 2px solid #0b0916;
+  box-shadow: 0 0 10px rgba(0, 230, 255, 0.75);
+}
+
+.sign-verified-badge svg {
+  width: 10px;
+  height: 10px;
+}
+
+.sign-arrow-mini {
+  width: 16px;
+  height: 16px;
+  color: rgba(255, 255, 255, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sign-arrow-mini svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sign-sep {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* =========================
@@ -1157,8 +1438,13 @@ video {
    RESPONSIVE
    ========================= */
 @media (max-width: 900px) {
-  .explorer-grid {
+  .ratio-grid-portrait,
+  .ratio-grid-square {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ratio-grid-landscape {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1213,8 +1499,14 @@ video {
     transform: translate3d(44px, -2px, 0) scale(0.92) rotate(10deg);
   }
 
-  .explorer-grid {
+  .ratio-grid-portrait,
+  .ratio-grid-square {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ratio-grid-landscape {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 12px;
   }
 

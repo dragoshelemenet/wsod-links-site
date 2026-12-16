@@ -387,6 +387,13 @@
     <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
 
     <div class="lightbox-topbar">
+      <button type="button" class="lb-btn lb-info-btn" id="lbInfoBtn" aria-label="Visual specs" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/>
+          <line x1="12" y1="11" x2="12" y2="16.5"/>
+          <circle cx="12" cy="7.7" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
       <a class="lb-btn" id="lbExternal" href="https://wsod.cloud/en" target="_blank" rel="noopener noreferrer" aria-label="Open on wsod.cloud">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="7" y1="17" x2="17" y2="7"/>
@@ -414,6 +421,16 @@
         <polyline points="9 18 15 12 9 6"/>
       </svg>
     </button>
+
+    <!-- Visual Zero-Text Description Drawer (Signs Only) -->
+    <div class="lb-desc-wrap" id="lbDescWrap">
+      <button type="button" class="lb-desc-handle" id="lbDescHandle" aria-label="Open visual description" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      </button>
+      <div class="lb-desc-tray" id="lbDescTray" aria-hidden="true"></div>
+    </div>
   </div>
 
   <!-- Sticky Floating Fast Contact Button (Always 1-Tap Accessible, Zero Text) -->
