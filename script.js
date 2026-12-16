@@ -170,7 +170,7 @@
   // =========================
   async function loadCatalog() {
     try {
-      const res = await fetch(CATALOG_URL, { cache: 'default' });
+      const res = await fetch(CATALOG_URL, { cache: 'no-cache' });
       if (!res.ok) return;
       catalog = await res.json();
       populateFolderPeeks();
