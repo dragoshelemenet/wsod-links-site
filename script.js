@@ -15,6 +15,13 @@
     ro: 'Bună ziua, doresc să fac o comandă!',
   };
 
+  const SECTION_LABELS = {
+    en: { video: 'Video', foto: 'Photo', grafica: 'Design', website: 'Websites', audio: 'Audio', 'meta-ads': 'Meta Ads', brand: 'Brand' },
+    ru: { video: 'Видео', foto: 'Фото', grafica: 'Дизайн', website: 'Сайты', audio: 'Аудио', 'meta-ads': 'Реклама', brand: 'Бренд' },
+    fr: { video: 'Vidéo', foto: 'Photo', grafica: 'Design', website: 'Sites Web', audio: 'Audio', 'meta-ads': 'Publicité', brand: 'Marque' },
+    ro: { video: 'Video', foto: 'Foto', grafica: 'Grafică', website: 'Website-uri', audio: 'Audio', 'meta-ads': 'Meta Ads', brand: 'Brand' },
+  };
+
   let currentLang = 'en';
   let catalog = null;
   let activeItems = [];
@@ -27,6 +34,7 @@
   const homeView = document.getElementById('homeView');
   const explorerView = document.getElementById('explorerView');
   const explorerGrid = document.getElementById('explorerGrid');
+  const explorerMiniTitle = document.getElementById('explorerMiniTitle');
   const explorerExtLink = document.getElementById('explorerExtLink');
   const explorerBackBtn = document.getElementById('explorerBackBtn');
   const explorerSentinel = document.getElementById('explorerSentinel');
@@ -80,6 +88,7 @@
       const route = VALID_CATS.has(activeRouteKey) ? `/${activeRouteKey}` : '';
       explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, route));
     }
+    updateExplorerMiniTitle();
 
     const waHref = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(WA_MESSAGES[currentLang])}`;
     const dockWa = document.getElementById('dockWhatsapp');
@@ -169,17 +178,40 @@
     } catch (_) {}
   }
 
+  function updateExplorerMiniTitle() {
+    if (!explorerMiniTitle) return;
+    if (!activeRouteKey) {
+      explorerMiniTitle.hidden = true;
+      explorerMiniTitle.textContent = '';
+      return;
+    }
+    const map = SECTION_LABELS[currentLang] || SECTION_LABELS.en;
+    const label = map[activeRouteKey] || '';
+    if (label) {
+      explorerMiniTitle.textContent = label;
+      explorerMiniTitle.hidden = false;
+    } else {
+      explorerMiniTitle.hidden = true;
+    }
+  }
+
   function optimizeThumbUrl(rawUrl, width = 384) {
     if (!rawUrl) return '';
     const u = String(rawUrl);
-    if (
-      u.startsWith('https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev/') ||
-      u.startsWith('https://wsod.cloud/website-shots/') ||
-      u.startsWith('https://wsod.cloud/uploads/')
-    ) {
+    if (u.startsWith('https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev/')) {
       return `${WSOD_ORIGIN}/_next/image?url=${encodeURIComponent(u)}&w=${width}&q=70`;
     }
     return u;
+  }
+
+  function setImgWithFallback(img, rawUrl, width) {
+    const opt = optimizeThumbUrl(rawUrl, width);
+    img.src = opt;
+    if (opt !== rawUrl) {
+      img.addEventListener('error', () => {
+        if (img.src !== rawUrl) img.src = rawUrl;
+      }, { once: true });
+    }
   }
 
   function populateFolderPeeks() {
@@ -197,7 +229,7 @@
         const card = document.createElement('div');
         card.className = `folder-peek-card folder-peek-card-${i + 1}`;
         const img = document.createElement('img');
-        img.src = optimizeThumbUrl(src, 256);
+        setImgWithFallback(img, src, 256);
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -228,7 +260,7 @@
       });
 
       const img = document.createElement('img');
-      img.src = optimizeThumbUrl(brand.logo, 128);
+      setImgWithFallback(img, brand.logo, 128);
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -315,6 +347,7 @@
     if (explorerExtLink) {
       explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, `/${cat}`));
     }
+    updateExplorerMiniTitle();
 
     appendNextBatch();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -348,6 +381,7 @@
     if (explorerExtLink) {
       explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, ''));
     }
+    updateExplorerMiniTitle();
 
     appendNextBatch();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -372,7 +406,7 @@
     }
 
     const img = document.createElement('img');
-    img.src = optimizeThumbUrl(item.thumb || item.media, 384);
+    setImgWithFallback(img, item.thumb || item.media, 384);
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
