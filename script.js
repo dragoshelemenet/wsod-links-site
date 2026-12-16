@@ -328,11 +328,117 @@
     return grid;
   }
 
-  function openCategory(cat) {
+  function createCollabPill(brand) {
+    const pill = document.createElement('div');
+    pill.className = 'tile-collab-pill';
+    pill.setAttribute('aria-hidden', 'true');
+
+    const wsodImg = document.createElement('img');
+    wsodImg.className = 'collab-wsod';
+    wsodImg.src = 'assets/wsod-3d-glass-transparent-320.avif';
+    wsodImg.alt = '';
+    pill.appendChild(wsodImg);
+
+    if (brand && brand.logo) {
+      const xOp = document.createElement('span');
+      xOp.className = 'collab-op';
+      xOp.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>';
+      pill.appendChild(xOp);
+
+      const bImg = document.createElement('img');
+      bImg.className = 'collab-brand';
+      setImgWithFallback(bImg, brand.logo, 128);
+      bImg.alt = '';
+      pill.appendChild(bImg);
+    }
+
+    const eqOp = document.createElement('span');
+    eqOp.className = 'collab-op';
+    eqOp.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="3.5" y1="6" x2="12.5" y2="6"/><line x1="3.5" y1="10" x2="12.5" y2="10"/></svg>';
+    pill.appendChild(eqOp);
+
+    const fire = document.createElement('span');
+    fire.className = 'collab-fire';
+    fire.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.8 2.4c.4 2.9-1.5 4.8-2.8 6.2-1.4 1.5-2.5 3-2.5 5.4a5 5 0 0 0 10 0c0-3.1-1.8-5.4-3.2-7.1-.3 1.4-1 2.2-1.9 2.6.9-2.2 1.2-4.7.4-7.1Z"/></svg>';
+    pill.appendChild(fire);
+
+    return pill;
+  }
+
+  function createBrandFolderCard(cat, brand, items) {
+    const card = document.createElement('div');
+    card.className = 'brand-folder-card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', brand.slug || 'Brand folder');
+
+    const coverItem = items[0];
+    const coverImg = document.createElement('img');
+    coverImg.className = 'brand-folder-cover';
+    setImgWithFallback(coverImg, coverItem.thumb || coverItem.media, 384);
+    coverImg.alt = '';
+    coverImg.loading = 'lazy';
+    coverImg.decoding = 'async';
+    card.appendChild(coverImg);
+
+    const stackIcon = document.createElement('span');
+    stackIcon.className = 'brand-folder-stack-icon';
+    stackIcon.setAttribute('aria-hidden', 'true');
+    stackIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+    card.appendChild(stackIcon);
+
+    if (brand && brand.logo) {
+      const logoOrb = document.createElement('span');
+      logoOrb.className = 'brand-folder-logo-orb';
+      logoOrb.setAttribute('aria-hidden', 'true');
+      const lImg = document.createElement('img');
+      setImgWithFallback(lImg, brand.logo, 128);
+      lImg.alt = '';
+      logoOrb.appendChild(lImg);
+      card.appendChild(logoOrb);
+    }
+
+    // 3-photo peek fan on hover
+    const peekDeck = document.createElement('div');
+    peekDeck.className = 'folder-peek-deck';
+    peekDeck.setAttribute('aria-hidden', 'true');
+    const peekUrls = items.slice(0, 3).map((x) => x.thumb || x.media).filter(Boolean);
+    while (peekUrls.length > 0 && peekUrls.length < 3) peekUrls.push(peekUrls[0]);
+    peekUrls.slice(0, 3).forEach((src, i) => {
+      const pCard = document.createElement('div');
+      pCard.className = `folder-peek-card folder-peek-card-${i + 1}`;
+      const pImg = document.createElement('img');
+      setImgWithFallback(pImg, src, 256);
+      pImg.alt = '';
+      pImg.loading = 'lazy';
+      pImg.decoding = 'async';
+      pCard.appendChild(pImg);
+      peekDeck.appendChild(pCard);
+    });
+    card.appendChild(peekDeck);
+
+    // Monochrome white WSOD × Brand = 🔥 pill on hover
+    card.appendChild(createCollabPill(brand));
+
+    const openFn = () => {
+      window.location.hash = `${cat}/brand/${encodeURIComponent(brand.id)}`;
+    };
+    card.addEventListener('click', openFn);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFn();
+      }
+    });
+
+    return card;
+  }
+
+  function openCategory(cat, filterBrandId = null) {
     if (!catalog || !catalog.items) return;
     stopActiveAudio();
     activeRouteKey = cat;
-    activeItems = sortItemsByRatio(catalog.items[cat] || []);
+    const rawItems = catalog.items[cat] || [];
     renderedCount = 0;
     currentRatioContainers = {};
 
@@ -349,6 +455,46 @@
     }
     updateExplorerMiniTitle();
 
+    if (filterBrandId) {
+      activeItems = sortItemsByRatio(rawItems.filter((it) => it.brandId === filterBrandId));
+      appendNextBatch();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    // Group items from the same client brand into clean Client Folders (when a brand has 2+ items)
+    const byBrand = new Map();
+    const singles = [];
+    rawItems.forEach((it) => {
+      if (it.brandId && brandLogoMap.has(it.brandId)) {
+        if (!byBrand.has(it.brandId)) byBrand.set(it.brandId, []);
+        byBrand.get(it.brandId).push(it);
+      } else {
+        singles.push(it);
+      }
+    });
+
+    const folderEntries = [];
+    byBrand.forEach((items, brandId) => {
+      if (items.length >= 2) {
+        folderEntries.push({ brand: brandLogoMap.get(brandId), items });
+      } else {
+        singles.push(...items);
+      }
+    });
+
+    folderEntries.sort((a, b) => b.items.length - a.items.length);
+
+    if (folderEntries.length > 0) {
+      const folderGrid = document.createElement('div');
+      folderGrid.className = 'brand-folders-grid';
+      folderEntries.forEach(({ brand, items }) => {
+        folderGrid.appendChild(createBrandFolderCard(cat, brand, items));
+      });
+      explorerGrid.appendChild(folderGrid);
+    }
+
+    activeItems = sortItemsByRatio(singles);
     appendNextBatch();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -486,6 +632,8 @@
     }
 
     if (!isAudio) {
+      const brand = item.brandId ? brandLogoMap.get(item.brandId) : null;
+      tile.appendChild(createCollabPill(brand));
       tile.addEventListener('click', () => openLightbox(index));
     }
 
@@ -771,7 +919,12 @@
       return;
     }
     if (VALID_CATS.has(raw)) {
-      openCategory(raw);
+      openCategory(raw, null);
+      return;
+    }
+    const catBrandMatch = raw.match(/^([a-z-]+)\/brand\/(.+)$/);
+    if (catBrandMatch && VALID_CATS.has(catBrandMatch[1])) {
+      openCategory(catBrandMatch[1], decodeURIComponent(catBrandMatch[2]));
       return;
     }
     if (raw.startsWith('brand/')) {
@@ -804,7 +957,13 @@
   });
 
   explorerBackBtn?.addEventListener('click', () => {
-    window.location.hash = '';
+    const raw = (window.location.hash || '').replace(/^#/, '');
+    const catBrandMatch = raw.match(/^([a-z-]+)\/brand\/.+$/);
+    if (catBrandMatch && VALID_CATS.has(catBrandMatch[1])) {
+      window.location.hash = catBrandMatch[1];
+    } else {
+      window.location.hash = '';
+    }
   });
 
   // Flag button manual switchers

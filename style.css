@@ -974,6 +974,189 @@ video {
   transform: scale(1.05);
 }
 
+/* Monochrome White Hieroglyph Collab Pill on Hover: [WSOD] × [Brand] = [🔥] */
+.tile-collab-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translate(-50%, 12px) scale(0.92);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: rgba(10, 9, 18, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-top: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.media-tile:hover .tile-collab-pill,
+.brand-folder-card:hover .tile-collab-pill {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.collab-wsod {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: grayscale(1) brightness(1.42) contrast(1.35);
+}
+
+.collab-brand {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 5px;
+  filter: grayscale(1) brightness(1.38) contrast(1.25);
+}
+
+.collab-op {
+  width: 10px;
+  height: 10px;
+  color: rgba(255, 255, 255, 0.58);
+  flex: 0 0 auto;
+}
+
+.collab-fire {
+  width: 17px;
+  height: 17px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.65));
+  flex: 0 0 auto;
+}
+
+/* Client Brand Folder Cards inside Explorer */
+.brand-folders-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.brand-folder-card {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  cursor: pointer;
+  contain: layout paint style;
+  background: rgba(18, 15, 30, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 220ms ease;
+}
+
+.brand-folder-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.brand-folder-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease;
+}
+
+.brand-folder-card:hover .brand-folder-cover {
+  transform: scale(1.06);
+  filter: brightness(0.68);
+}
+
+.brand-folder-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Stack / Folder icon indicator top-left */
+.brand-folder-stack-icon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(12, 10, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.brand-folder-stack-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Brand logo badge top-right */
+.brand-folder-logo-orb {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 10, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.brand-folder-logo-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+
+/* Mini 3-photo peek inside brand folder on hover */
+.brand-folder-card .folder-peek-deck {
+  inset: 44px 14px 58px 14px;
+  z-index: 3;
+}
+
+.brand-folder-card:hover .folder-peek-card-1 {
+  opacity: 0.98;
+  transform: translate3d(-54px, 0px, 0) scale(0.92) rotate(-10deg);
+}
+
+.brand-folder-card:hover .folder-peek-card-2 {
+  opacity: 1;
+  z-index: 3;
+  transform: translate3d(0px, -12px, 0) scale(1.04) rotate(1.5deg);
+}
+
+.brand-folder-card:hover .folder-peek-card-3 {
+  opacity: 0.98;
+  transform: translate3d(54px, 2px, 0) scale(0.92) rotate(10deg);
+}
+
+@media (max-width: 780px) {
+  .brand-folders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
 .tile-play-badge {
   position: absolute;
   top: 50%;
