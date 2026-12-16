@@ -22,6 +22,13 @@
     ro: { video: 'Video', foto: 'Foto', grafica: 'Grafică', website: 'Website-uri', audio: 'Audio', 'meta-ads': 'Meta Ads', brand: 'Brand' },
   };
 
+  const DIVIDER_LABELS = {
+    en: { models: 'Models', brands: 'Brands', portrait: '9:16', square: '1:1', landscape: '16:9' },
+    ru: { models: 'Модели', brands: 'Бренды', portrait: '9:16', square: '1:1', landscape: '16:9' },
+    fr: { models: 'Modèles', brands: 'Marques', portrait: '9:16', square: '1:1', landscape: '16:9' },
+    ro: { models: 'Modele', brands: 'Branduri', portrait: '9:16', square: '1:1', landscape: '16:9' },
+  };
+
   let currentLang = 'en';
   let catalog = null;
   let activeItems = [];
@@ -346,7 +353,8 @@
 
     const sign = document.createElement('span');
     sign.className = 'ratio-sign';
-    sign.innerHTML = getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16');
+    const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+    sign.innerHTML = `${getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16')}<span>${dLabels[bucket] || '9:16'}</span>`;
     divider.appendChild(sign);
     section.appendChild(divider);
 
@@ -597,7 +605,8 @@
       mDiv.setAttribute('aria-hidden', 'true');
       const mSign = document.createElement('span');
       mSign.className = 'ratio-sign';
-      mSign.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>';
+      const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+      mSign.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg><span>${dLabels.models}</span>`;
       mDiv.appendChild(mSign);
       modelSection.appendChild(mDiv);
 
@@ -651,7 +660,8 @@
       divider.setAttribute('aria-hidden', 'true');
       const sign = document.createElement('span');
       sign.className = 'ratio-sign';
-      sign.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+      const bLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+      sign.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>${bLabels.brands}</span>`;
       divider.appendChild(sign);
       folderSection.appendChild(divider);
 
