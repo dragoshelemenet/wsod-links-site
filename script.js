@@ -302,6 +302,7 @@
   }
 
   let currentRatioContainers = {};
+  let individualsContainer = null;
 
   function getOrCreateRatioGrid(bucket) {
     if (currentRatioContainers[bucket]) return currentRatioContainers[bucket];
@@ -323,7 +324,7 @@
     grid.className = `ratio-grid ratio-grid-${bucket}`;
     section.appendChild(grid);
 
-    explorerGrid.appendChild(section);
+    (individualsContainer || explorerGrid).appendChild(section);
     currentRatioContainers[bucket] = grid;
     return grid;
   }
@@ -455,6 +456,10 @@
     }
     updateExplorerMiniTitle();
 
+    individualsContainer = document.createElement('div');
+    individualsContainer.className = 'explorer-grid';
+    explorerGrid.appendChild(individualsContainer);
+
     if (filterBrandId) {
       activeItems = sortItemsByRatio(rawItems.filter((it) => it.brandId === filterBrandId));
       appendNextBatch();
@@ -485,17 +490,33 @@
 
     folderEntries.sort((a, b) => b.items.length - a.items.length);
 
+    // Individual items FIRST
+    activeItems = sortItemsByRatio(singles);
+    appendNextBatch();
+
+    // Client Brand Folders BELOW individual items
     if (folderEntries.length > 0) {
+      const folderSection = document.createElement('div');
+      folderSection.className = 'ratio-group';
+
+      const divider = document.createElement('div');
+      divider.className = 'ratio-divider';
+      divider.setAttribute('aria-hidden', 'true');
+      const sign = document.createElement('span');
+      sign.className = 'ratio-sign';
+      sign.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+      divider.appendChild(sign);
+      folderSection.appendChild(divider);
+
       const folderGrid = document.createElement('div');
       folderGrid.className = 'brand-folders-grid';
       folderEntries.forEach(({ brand, items }) => {
         folderGrid.appendChild(createBrandFolderCard(cat, brand, items));
       });
-      explorerGrid.appendChild(folderGrid);
+      folderSection.appendChild(folderGrid);
+      explorerGrid.appendChild(folderSection);
     }
 
-    activeItems = sortItemsByRatio(singles);
-    appendNextBatch();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -518,6 +539,7 @@
     activeItems = sortItemsByRatio(all.length > 0 ? all : (catalog.items.foto || []).slice(0, 24));
     renderedCount = 0;
     currentRatioContainers = {};
+    individualsContainer = null;
 
     homeView.hidden = true;
     explorerView.hidden = false;
