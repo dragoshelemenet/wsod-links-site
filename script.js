@@ -196,8 +196,29 @@
     }
   }
 
+  const WEBSITE_HERO_MAP = {
+    'gym-beer-website-preview.png': 'assets/websites/gym-beer-website-preview.webp',
+    'playspotstore.webp': 'assets/websites/playspotstore.webp',
+    'kaayla-soliz.webp': 'assets/websites/kaayla-soliz.webp',
+    'avocatdorianpicalau.webp': 'assets/websites/avocatdorianpicalau.webp',
+    'wsod-cloud.webp': 'assets/websites/wsod-cloud.webp',
+    'polyhouse.webp': 'assets/websites/polyhouse.webp',
+    'revimed.webp': 'assets/websites/revimed.webp',
+    'bhe-demenagement.webp': 'assets/websites/bhe-demenagement.webp',
+    'everydentalcare.webp': 'assets/websites/everydentalcare.webp',
+    'shop-filtre-md.webp': 'assets/websites/shop-filtre-md.webp',
+  };
+
+  function resolveWebsiteHero(rawUrl) {
+    if (!rawUrl) return rawUrl;
+    const base = String(rawUrl).split('?')[0].split('/').pop();
+    return WEBSITE_HERO_MAP[base] || rawUrl;
+  }
+
   function optimizeThumbUrl(rawUrl, width = 384) {
     if (!rawUrl) return '';
+    const mapped = resolveWebsiteHero(rawUrl);
+    if (mapped !== rawUrl) return mapped;
     const u = String(rawUrl);
     if (u.startsWith('https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev/')) {
       return `${WSOD_ORIGIN}/_next/image?url=${encodeURIComponent(u)}&w=${width}&q=70`;
@@ -1005,7 +1026,7 @@
       lightboxStage.appendChild(video);
     } else {
       const img = document.createElement('img');
-      img.src = item.media || item.thumb;
+      img.src = resolveWebsiteHero(item.media || item.thumb);
       img.alt = '';
       lightboxStage.appendChild(img);
       mediaImgEl = img;
