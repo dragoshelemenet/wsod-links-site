@@ -1015,12 +1015,16 @@
   }
 
   function buildWsodUrl(lang, route) {
-    const cloudLang = WSOD_CLOUD_LANGS.has(lang) ? lang : 'en';
     const cleanRoute = route && route !== '/' ? route : '';
-    if (cloudLang === 'ro') {
-      return `${WSOD_ORIGIN}${cleanRoute || '/'}`;
+    if (WSOD_CLOUD_LANGS.has(lang)) {
+      if (lang === 'ro') return `${WSOD_ORIGIN}${cleanRoute || '/'}`;
+      return `${WSOD_ORIGIN}/${lang}${cleanRoute}`;
     }
-    return `${WSOD_ORIGIN}/${cloudLang}${cleanRoute}`;
+    // Other languages: open the English wsod.cloud page through Google's fast
+    // translate.goog proxy so it arrives already translated in the chosen language.
+    const gtLang = lang === 'zh' ? 'zh-CN' : lang;
+    const enPath = `/en${cleanRoute}`;
+    return `https://wsod-cloud.translate.goog${enPath}?_x_tr_sl=en&_x_tr_tl=${encodeURIComponent(gtLang)}&_x_tr_hl=${encodeURIComponent(gtLang)}`;
   }
 
   function updateFolderHoverTitles() {
@@ -1122,10 +1126,13 @@
       btn.setAttribute('aria-label', l.name);
       btn.setAttribute('aria-pressed', 'false');
       btn.title = l.name;
-      const flag = document.createElement('span');
-      flag.className = 'flag-emoji';
+      const flag = document.createElement('img');
+      flag.className = 'flag-img';
       flag.setAttribute('aria-hidden', 'true');
-      flag.textContent = l.flag;
+      flag.alt = '';
+      flag.loading = 'lazy';
+      flag.decoding = 'async';
+      flag.src = `assets/flags/${code}.png`;
       btn.appendChild(flag);
       btn.addEventListener('click', () => {
         applyLanguage(code, true);
@@ -1592,6 +1599,321 @@
     return card;
   }
 
+  // =========================
+  // WSOD.CLOUD-STYLE AUDIO CARDS INSIDE WSOD.ONLINE
+  // =========================
+  let sharedOACtx = null;
+  function getOACtx() {
+    try {
+      if (!sharedOACtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) sharedOACtx = new Ctx();
+      }
+      if (sharedOACtx && sharedOACtx.state === 'suspended') sharedOACtx.resume().catch(() => {});
+      return sharedOACtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function makeOARawGritCurve() {
+    const n = 256;
+    const curve = new Float32Array(new ArrayBuffer(n * 4));
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = Math.tanh(x * 1.45) * 0.92;
+    }
+    return curve;
+  }
+
+  function buildOABars(seed, count = 36) {
+    let hash = 2166136261;
+    for (let i = 0; i < seed.length; i++) {
+      hash ^= seed.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      hash ^= i * 31;
+      hash = Math.imul(hash, 16777619);
+      const norm = ((hash >>> 0) % 100) / 100;
+      const env = Math.sin((i / (count - 1)) * Math.PI);
+      out.push(Number(Math.max(0.22, Math.min(1, 0.25 + norm * 0.55 + env * 0.25)).toFixed(2)));
+    }
+    return out;
+  }
+
+  function fmtOATime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const t = Math.floor(sec);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  }
+
+  function createOnlineAudioCard(item, beforeLabel, afterLabel) {
+    const card = document.createElement('article');
+    card.className = 'oa-card';
+
+    const masterSrc = item.preview || item.media;
+    const rawSrc = item.media && item.preview && item.media !== item.preview ? item.media : null;
+    const useRawGraph = !rawSrc;
+
+    const audio = new Audio();
+    audio.preload = 'none';
+    if (useRawGraph && String(masterSrc || '').startsWith('https://wsod.cloud/')) {
+      audio.crossOrigin = 'anonymous';
+    }
+    audio.src = masterSrc;
+
+    let mode = 'after';
+    let graph = null;
+    let rafSeek = 0;
+
+    const ensureRawGraph = () => {
+      if (!useRawGraph || graph) return;
+      const ctx = getOACtx();
+      if (!ctx) return;
+      try {
+        const src = ctx.createMediaElementSource(audio);
+        const cleanGain = ctx.createGain();
+        cleanGain.gain.value = mode === 'after' ? 1 : 0;
+        src.connect(cleanGain);
+        cleanGain.connect(ctx.destination);
+
+        const splitter = ctx.createChannelSplitter(2);
+        const midSum = ctx.createGain();
+        midSum.gain.value = 0.55;
+        midSum.channelCount = 1;
+        midSum.channelCountMode = 'explicit';
+        src.connect(splitter);
+        splitter.connect(midSum, 0);
+        splitter.connect(midSum, 1);
+
+        const mkFilter = (type, freq, q, gain) => {
+          const f = ctx.createBiquadFilter();
+          f.type = type;
+          f.frequency.value = freq;
+          f.Q.value = q;
+          if (gain !== undefined) f.gain.value = gain;
+          return f;
+        };
+        const hp1 = mkFilter('highpass', 290, 0.72);
+        const hp2 = mkFilter('highpass', 290, 0.72);
+        const mudCut = mkFilter('peaking', 380, 1.25, -5.5);
+        const boxy = mkFilter('peaking', 760, 1.8, 4.5);
+        const presence = mkFilter('peaking', 1950, 1.25, 7.5);
+        const lp1 = mkFilter('lowpass', 3500, 0.72);
+        const lp2 = mkFilter('lowpass', 3500, 0.72);
+        const grit = ctx.createWaveShaper();
+        grit.curve = makeOARawGritCurve();
+        grit.oversample = '2x';
+        const rawGain = ctx.createGain();
+        rawGain.gain.value = mode === 'before' ? 0.62 : 0;
+
+        midSum.connect(hp1); hp1.connect(hp2); hp2.connect(mudCut); mudCut.connect(boxy);
+        boxy.connect(presence); presence.connect(lp1); lp1.connect(lp2); lp2.connect(grit);
+        grit.connect(rawGain); rawGain.connect(ctx.destination);
+        graph = { ctx, cleanGain, rawGain };
+      } catch (_) {}
+    };
+
+    const applyGains = () => {
+      if (!graph) return;
+      const t = graph.ctx.currentTime;
+      graph.cleanGain.gain.setTargetAtTime(mode === 'after' ? 1 : 0, t, 0.025);
+      graph.rawGain.gain.setTargetAtTime(mode === 'before' ? 0.62 : 0, t, 0.025);
+    };
+
+    // Header
+    const head = document.createElement('div');
+    head.className = 'oa-head';
+    const cover = document.createElement('img');
+    cover.className = 'oa-cover';
+    setImgWithFallback(cover, item.thumb || masterSrc, 128);
+    cover.alt = '';
+    cover.loading = 'lazy';
+    head.appendChild(cover);
+
+    const meta = document.createElement('div');
+    meta.className = 'oa-meta';
+    const title = document.createElement('h3');
+    title.className = 'oa-title';
+    title.textContent = item.title || prettyEntityName({ slug: item.slug || '' }) || 'Audio';
+    const sub = document.createElement('span');
+    sub.className = 'oa-sub';
+    sub.textContent = `${afterLabel} · Mix & Master`;
+    meta.appendChild(title);
+    meta.appendChild(sub);
+    head.appendChild(meta);
+
+    const sw = document.createElement('div');
+    sw.className = 'oa-switch';
+    sw.setAttribute('role', 'group');
+    sw.setAttribute('aria-label', `${beforeLabel} / ${afterLabel}`);
+    const btnBefore = document.createElement('button');
+    btnBefore.type = 'button';
+    btnBefore.className = 'oa-ab-btn';
+    btnBefore.textContent = beforeLabel;
+    const btnAfter = document.createElement('button');
+    btnAfter.type = 'button';
+    btnAfter.className = 'oa-ab-btn is-active';
+    btnAfter.textContent = afterLabel;
+    sw.appendChild(btnBefore);
+    sw.appendChild(btnAfter);
+    head.appendChild(sw);
+    card.appendChild(head);
+
+    // Deck
+    const deck = document.createElement('div');
+    deck.className = 'oa-deck';
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'oa-play-btn';
+    playBtn.setAttribute('aria-label', `Play ${title.textContent}`);
+    playBtn.innerHTML = ICON_PLAY;
+    deck.appendChild(playBtn);
+
+    const wave = document.createElement('div');
+    wave.className = 'oa-waveform';
+    wave.setAttribute('role', 'slider');
+    wave.setAttribute('aria-label', 'Audio progress');
+    wave.tabIndex = 0;
+    const bars = buildOABars(title.textContent || item.id);
+    const barEls = bars.map((h, i) => {
+      const bar = document.createElement('span');
+      bar.className = `oa-bar ${mode === 'after' ? 'is-after' : 'is-before'}`;
+      bar.style.height = `${Math.round(h * 100)}%`;
+      bar.style.animationDelay = `${(i % 7) * 90}ms`;
+      wave.appendChild(bar);
+      return bar;
+    });
+    deck.appendChild(wave);
+
+    const timeEl = document.createElement('div');
+    timeEl.className = 'oa-time';
+    timeEl.innerHTML = '<span class="oa-cur">0:00</span><span class="oa-sep">/</span><span class="oa-dur">--:--</span>';
+    deck.appendChild(timeEl);
+    card.appendChild(deck);
+
+    const curEl = timeEl.querySelector('.oa-cur');
+    const durEl = timeEl.querySelector('.oa-dur');
+
+    const updateProgress = () => {
+      const dur = audio.duration || 0;
+      const ratio = dur > 0 ? Math.min(1, Math.max(0, audio.currentTime / dur)) : 0;
+      barEls.forEach((b, i) => {
+        b.classList.toggle('is-filled', i / barEls.length <= ratio);
+        b.classList.toggle('is-after', mode === 'after');
+        b.classList.toggle('is-before', mode === 'before');
+      });
+      wave.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+      if (curEl) curEl.textContent = fmtOATime(audio.currentTime);
+      if (durEl && dur > 0) durEl.textContent = fmtOATime(dur);
+    };
+
+    const setPlayingUI = (on) => {
+      card.classList.toggle('is-playing', on);
+      playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+    };
+
+    const switchMode = (next) => {
+      if (next === mode) return;
+      mode = next;
+      btnBefore.classList.toggle('is-active', mode === 'before');
+      btnBefore.classList.toggle('is-before', mode === 'before');
+      btnAfter.classList.toggle('is-active', mode === 'after');
+      btnAfter.classList.toggle('is-after', mode === 'after');
+      sub.textContent = mode === 'after' ? `${afterLabel} · Mix & Master` : beforeLabel;
+      if (useRawGraph) {
+        ensureRawGraph();
+        applyGains();
+      } else {
+        const wasPlaying = !audio.paused;
+        const saved = audio.currentTime || 0;
+        audio.src = mode === 'after' ? masterSrc : rawSrc;
+        const onLoaded = () => {
+          if (saved > 0 && Number.isFinite(audio.duration) && saved < audio.duration) audio.currentTime = saved;
+          if (wasPlaying) audio.play().catch(() => {});
+          audio.removeEventListener('loadedmetadata', onLoaded);
+        };
+        audio.addEventListener('loadedmetadata', onLoaded);
+        audio.load();
+      }
+      updateProgress();
+    };
+
+    btnBefore.addEventListener('click', () => switchMode('before'));
+    btnAfter.addEventListener('click', () => switchMode('after'));
+
+    playBtn.addEventListener('click', () => {
+      if (useRawGraph) {
+        ensureRawGraph();
+        applyGains();
+      }
+      if (activeAudioEl && activeAudioEl !== audio) stopActiveAudio();
+      if (audio.paused) {
+        audio.play().then(() => {
+          activeAudioEl = audio;
+          activeAudioBtn = playBtn;
+          setPlayingUI(true);
+        }).catch(() => setPlayingUI(false));
+      } else {
+        audio.pause();
+        if (activeAudioEl === audio) { activeAudioEl = null; activeAudioBtn = null; }
+        setPlayingUI(false);
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      if (activeAudioEl === audio) { activeAudioEl = null; activeAudioBtn = null; }
+      setPlayingUI(false);
+      audio.currentTime = 0;
+      updateProgress();
+    });
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('loadedmetadata', updateProgress);
+    audio.addEventListener('play', () => setPlayingUI(true));
+    audio.addEventListener('pause', () => setPlayingUI(false));
+
+    wave.addEventListener('click', (e) => {
+      const rect = wave.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const dur = audio.duration || 0;
+      if (dur > 0) audio.currentTime = ratio * dur;
+      updateProgress();
+    });
+
+    // Footer
+    const foot = document.createElement('div');
+    foot.className = 'oa-footer';
+    const hint = document.createElement('span');
+    hint.className = 'oa-hint';
+    hint.textContent = `${beforeLabel} / ${afterLabel} · WSOD.PROD`;
+    foot.appendChild(hint);
+    const detail = document.createElement('a');
+    detail.className = 'oa-detail-link';
+    detail.href = buildWsodUrl(currentLang, `/audio/${item.slug}`);
+    detail.target = '_blank';
+    detail.rel = 'noopener noreferrer';
+    detail.textContent = 'WSOD.PROD ↗';
+    foot.appendChild(detail);
+    card.appendChild(foot);
+
+    return card;
+  }
+
+  function renderAudioSection(items) {
+    const grid = document.createElement('div');
+    grid.className = 'online-audio-grid';
+    const tips = getLangData().tips || {};
+    const parts = String(tips.before || 'Before / After').split('/').map((x) => x.trim());
+    const beforeLabel = parts[0] || 'Before';
+    const afterLabel = parts[1] || 'After';
+    items.forEach((item) => grid.appendChild(createOnlineAudioCard(item, beforeLabel, afterLabel)));
+    individualsContainer.appendChild(grid);
+    activeItems = items;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   function openCategory(cat, filterBrandId = null, filterModelId = null) {
     if (!catalog || !catalog.items) return;
     stopActiveAudio();
@@ -1639,9 +1961,7 @@
       individualsContainer = document.createElement('div');
       individualsContainer.className = 'explorer-grid';
       explorerGrid.appendChild(individualsContainer);
-      activeItems = sortItemsByRatio(rawItems);
-      appendNextBatch();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAudioSection(rawItems);
       return;
     }
 
