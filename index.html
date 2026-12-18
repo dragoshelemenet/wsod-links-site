@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://wsod.cloud" crossorigin />
   <link rel="preconnect" href="https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev" crossorigin />
   <link rel="preload" as="image" type="image/avif" href="assets/wsod-3d-glass-transparent-480.avif" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=20261218a" />
+  <link rel="stylesheet" href="style.css?v=20261218b" />
 </head>
 <body>
   <div class="ambient-caustics" aria-hidden="true"></div>
@@ -23,16 +23,14 @@
   <main class="reference-home-v2" id="homeView">
     <!-- Top Liquid Glass Bar: Language Flags (IP Auto-Detected) + wsod.cloud Portal -->
     <nav class="reference-topbar" aria-label="Language & Portal">
-      <div class="lang-picker" id="langPicker">
-        <button type="button" class="lang-picker-btn" id="langPickerBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
-          <span class="lang-picker-flag" id="langCurrentFlag" aria-hidden="true">🇬🇧</span>
-          <span class="lang-picker-text">
-            <span class="lang-picker-code" id="langCurrentCode">EN</span>
-            <span class="lang-picker-name" id="langCurrentName">English</span>
-          </span>
-          <svg class="lang-picker-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="flag-scroll-shell">
+        <button type="button" class="flag-scroll-btn" id="flagScrollLeft" aria-label="Previous languages" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
-        <div class="lang-menu" id="langMenu" role="listbox" aria-label="Languages" hidden></div>
+        <div class="flag-group" id="flagGroup" role="group" aria-label="Language selector"></div>
+        <button type="button" class="flag-scroll-btn" id="flagScrollRight" aria-label="More languages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
       </div>
 
       <span class="topbar-sep" aria-hidden="true"></span>
@@ -508,6 +506,6 @@
     </button>
   </div>
 
-  <script src="script.js?v=20261218a"></script>
+  <script src="script.js?v=20261218b"></script>
 </body>
 </html>

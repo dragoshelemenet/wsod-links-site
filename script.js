@@ -1031,19 +1031,36 @@
     });
   }
 
+  function updateFlagScrollButtons() {
+    const group = document.getElementById('flagGroup');
+    const leftBtn = document.getElementById('flagScrollLeft');
+    const rightBtn = document.getElementById('flagScrollRight');
+    if (!group) return;
+    const max = Math.max(0, group.scrollWidth - group.clientWidth);
+    if (leftBtn) leftBtn.hidden = group.scrollLeft <= 2;
+    if (rightBtn) rightBtn.hidden = group.scrollLeft >= max - 2;
+  }
+
   function updateLanguagePickerUI() {
-    const data = getLangData();
-    const flagEl = document.getElementById('langCurrentFlag');
-    const codeEl = document.getElementById('langCurrentCode');
-    const nameEl = document.getElementById('langCurrentName');
-    if (flagEl) flagEl.textContent = data.flag;
-    if (codeEl) codeEl.textContent = currentLang.toUpperCase();
-    if (nameEl) nameEl.textContent = data.name;
-    document.querySelectorAll('.lang-option').forEach((btn) => {
+    const group = document.getElementById('flagGroup');
+    document.querySelectorAll('.flag-btn').forEach((btn) => {
       const active = btn.getAttribute('data-lang') === currentLang;
       btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    if (group) {
+      const activeBtn = group.querySelector('.flag-btn.is-active');
+      if (activeBtn) {
+        const left = activeBtn.offsetLeft;
+        const right = left + activeBtn.offsetWidth;
+        if (left < group.scrollLeft + 2) {
+          group.scrollLeft = Math.max(0, left - 6);
+        } else if (right > group.scrollLeft + group.clientWidth - 2) {
+          group.scrollLeft = right - group.clientWidth + 6;
+        }
+      }
+    }
+    updateFlagScrollButtons();
   }
 
   function applyLanguage(lang, persistManual = false) {
@@ -1093,48 +1110,52 @@
     updateFolderHoverTitles();
   }
 
-  function initLanguagePicker() {
-    const picker = document.getElementById('langPicker');
-    const btn = document.getElementById('langPickerBtn');
-    const menu = document.getElementById('langMenu');
-    if (!picker || !btn || !menu) return;
-
-    menu.innerHTML = '';
+  function initFlagScroller() {
+    const group = document.getElementById('flagGroup');
+    if (!group) return;
+    group.innerHTML = '';
     Object.entries(LANGUAGES).forEach(([code, l]) => {
-      const opt = document.createElement('button');
-      opt.type = 'button';
-      opt.className = 'lang-option';
-      opt.setAttribute('role', 'option');
-      opt.setAttribute('data-lang', code);
-      opt.setAttribute('aria-selected', 'false');
-      opt.setAttribute('aria-label', l.name);
-      opt.innerHTML = `<span class="lang-opt-flag" aria-hidden="true">${l.flag}</span><span class="lang-opt-name">${l.name}</span><span class="lang-opt-code">${code.toUpperCase()}</span>`;
-      opt.addEventListener('click', () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'flag-btn';
+      btn.setAttribute('data-lang', code);
+      btn.setAttribute('aria-label', l.name);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = l.name;
+      const flag = document.createElement('span');
+      flag.className = 'flag-emoji';
+      flag.setAttribute('aria-hidden', 'true');
+      flag.textContent = l.flag;
+      btn.appendChild(flag);
+      btn.addEventListener('click', () => {
         applyLanguage(code, true);
-        setMenuOpen(false);
         if (!lightbox.hidden) closeLightbox();
         if (catalog && !explorerView.hidden) syncFromHash();
       });
-      menu.appendChild(opt);
+      group.appendChild(btn);
     });
 
-    const setMenuOpen = (open) => {
-      menu.hidden = !open;
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      picker.classList.toggle('is-open', open);
+    const leftBtn = document.getElementById('flagScrollLeft');
+    const rightBtn = document.getElementById('flagScrollRight');
+    const scrollFlags = (dir) => {
+      const step = Math.max(110, group.clientWidth * 0.72);
+      group.scrollBy({ left: dir * step, behavior: 'smooth' });
     };
-
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setMenuOpen(menu.hidden);
-    });
-    document.addEventListener('click', (e) => {
-      if (!picker.contains(e.target)) setMenuOpen(false);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    });
+    leftBtn?.addEventListener('click', () => scrollFlags(-1));
+    rightBtn?.addEventListener('click', () => scrollFlags(1));
+    group.addEventListener('scroll', updateFlagScrollButtons, { passive: true });
+    group.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        group.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(updateFlagScrollButtons).observe(group);
+    }
+    window.addEventListener('resize', updateFlagScrollButtons);
     updateLanguagePickerUI();
+    requestAnimationFrame(updateLanguagePickerUI);
   }
 
   async function detectCountryFromCloudflare() {
@@ -2306,7 +2327,7 @@
   }
 
   initFolderHoverTitles();
-  initLanguagePicker();
+  initFlagScroller();
   initLanguage();
   initLiquidLogo();
   initFastContactFab();
