@@ -929,7 +929,8 @@
   const VALID_LANGS = new Set(Object.keys(LANGUAGES));
   const RTL_LANGS = new Set(['ar', 'he']);
   // Order after the auto-detected language: most used / developed-world languages first, least used last.
-  const POPULAR_ORDER = ['en', 'zh', 'hi', 'es', 'ar', 'pt', 'ru', 'ja', 'de', 'fr', 'ko', 'it', 'tr', 'nl', 'pl', 'uk', 'ro', 'el', 'cs', 'sv', 'hu', 'he', 'da', 'fi', 'no', 'sk', 'bg', 'hr', 'sr', 'lt', 'sl', 'lv', 'et', 'is'];
+  // Europe-first order: first 4 visible are EN, FR, RO, ES, then RU, then the rest by global usage.
+  const POPULAR_ORDER = ['en', 'fr', 'ro', 'es', 'ru', 'de', 'it', 'pt', 'nl', 'pl', 'zh', 'hi', 'ar', 'ja', 'ko', 'tr', 'uk', 'el', 'cs', 'sv', 'hu', 'he', 'da', 'fi', 'no', 'sk', 'bg', 'hr', 'sr', 'lt', 'sl', 'lv', 'et', 'is'];
 
   const COUNTRY_LANG = {
     RO: 'ro', MD: 'ro',
@@ -1047,28 +1048,30 @@
     if (rightBtn) rightBtn.hidden = group.scrollLeft >= max - 2;
   }
 
-  function updateLanguagePickerUI() {
+  function scrollActiveFlagIntoView() {
     const group = document.getElementById('flagGroup');
+    if (!group) return;
+    const activeBtn = group.querySelector('.flag-btn.is-active');
+    if (!activeBtn) return;
+    const gr = group.getBoundingClientRect();
+    const ar = activeBtn.getBoundingClientRect();
+    const center = (ar.left + ar.width / 2) - gr.left + group.scrollLeft;
+    const left = center - 16;
+    const right = center + 16;
+    if (left < group.scrollLeft + 2) {
+      group.scrollLeft = Math.max(0, left - 2);
+    } else if (right > group.scrollLeft + group.clientWidth - 2) {
+      group.scrollLeft = right - group.clientWidth + 2;
+    }
+    updateFlagScrollButtons();
+  }
+
+  function updateLanguagePickerUI() {
     document.querySelectorAll('.flag-btn').forEach((btn) => {
       const active = btn.getAttribute('data-lang') === currentLang;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    if (group) {
-      const activeBtn = group.querySelector('.flag-btn.is-active');
-      if (activeBtn) {
-        const gr = group.getBoundingClientRect();
-        const ar = activeBtn.getBoundingClientRect();
-        const center = (ar.left + ar.width / 2) - gr.left + group.scrollLeft;
-        const left = center - 16;
-        const right = center + 16;
-        if (left < group.scrollLeft + 2) {
-          group.scrollLeft = Math.max(0, left - 2);
-        } else if (right > group.scrollLeft + group.clientWidth - 2) {
-          group.scrollLeft = right - group.clientWidth + 2;
-        }
-      }
-    }
     updateFlagScrollButtons();
   }
 
@@ -1130,6 +1133,7 @@
 
     if (persistManual) {
       saveManualLang(currentLang);
+      requestAnimationFrame(scrollActiveFlagIntoView);
     }
   }
 
@@ -1207,25 +1211,6 @@
     requestAnimationFrame(updateLanguagePickerUI);
   }
 
-  function arrangeFlagsForDetected(detectedCode) {
-    const group = document.getElementById('flagGroup');
-    if (!group || !LANGUAGES[detectedCode]) return;
-    const order = [detectedCode, ...POPULAR_ORDER.filter((c) => c !== detectedCode && LANGUAGES[c])];
-    Object.keys(LANGUAGES).forEach((c) => {
-      if (!order.includes(c)) order.push(c);
-    });
-    const btnMap = new Map();
-    group.querySelectorAll('.flag-btn').forEach((btn) => btnMap.set(btn.getAttribute('data-lang'), btn));
-    group.innerHTML = '';
-    order.forEach((code) => {
-      const btn = btnMap.get(code);
-      if (btn) group.appendChild(btn);
-    });
-    group.scrollLeft = 0;
-    updateLanguagePickerUI();
-    requestAnimationFrame(updateFlagScrollButtons);
-  }
-
   async function detectCountryFromCloudflare() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 1800);
@@ -1270,6 +1255,7 @@
     const saved = readSavedLang();
     if (saved) {
       applyLanguage(saved, false);
+      requestAnimationFrame(scrollActiveFlagIntoView);
       return;
     }
 
@@ -1278,7 +1264,6 @@
     const ipLang = countryToLang(country);
     const autoLang = ipLang || browserToLang();
     applyLanguage(autoLang, false);
-    arrangeFlagsForDetected(autoLang);
   }
 
   // =========================
