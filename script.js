@@ -1130,7 +1130,8 @@
       flag.className = 'flag-img';
       flag.setAttribute('aria-hidden', 'true');
       flag.alt = '';
-      flag.loading = 'lazy';
+      flag.width = 32;
+      flag.height = 32;
       flag.decoding = 'async';
       flag.src = `assets/flags/${code}.png`;
       btn.appendChild(flag);
