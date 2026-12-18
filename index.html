@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://wsod.cloud" crossorigin />
   <link rel="preconnect" href="https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev" crossorigin />
   <link rel="preload" as="image" type="image/avif" href="assets/wsod-3d-glass-transparent-480.avif" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=20261217c" />
+  <link rel="stylesheet" href="style.css?v=20261218a" />
 </head>
 <body>
   <div class="ambient-caustics" aria-hidden="true"></div>
@@ -23,52 +23,16 @@
   <main class="reference-home-v2" id="homeView">
     <!-- Top Liquid Glass Bar: Language Flags (IP Auto-Detected) + wsod.cloud Portal -->
     <nav class="reference-topbar" aria-label="Language & Portal">
-      <div class="flag-group" role="group" aria-label="Language selector">
-        <button type="button" class="flag-btn" data-lang="en" aria-label="English (wsod.cloud/en)" aria-pressed="false">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <clipPath id="flag-en"><circle cx="18" cy="18" r="18"/></clipPath>
-            <g clip-path="url(#flag-en)">
-              <rect width="36" height="36" fill="#012169"/>
-              <path d="M0 0L36 36M36 0L0 36" stroke="#fff" stroke-width="6"/>
-              <path d="M0 0L36 36M36 0L0 36" stroke="#C8102E" stroke-width="2.6"/>
-              <path d="M18 0V36M0 18H36" stroke="#fff" stroke-width="10"/>
-              <path d="M18 0V36M0 18H36" stroke="#C8102E" stroke-width="6"/>
-            </g>
-          </svg>
+      <div class="lang-picker" id="langPicker">
+        <button type="button" class="lang-picker-btn" id="langPickerBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <span class="lang-picker-flag" id="langCurrentFlag" aria-hidden="true">🇬🇧</span>
+          <span class="lang-picker-text">
+            <span class="lang-picker-code" id="langCurrentCode">EN</span>
+            <span class="lang-picker-name" id="langCurrentName">English</span>
+          </span>
+          <svg class="lang-picker-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-
-        <button type="button" class="flag-btn" data-lang="ru" aria-label="Русский (wsod.cloud/ru)" aria-pressed="false">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <clipPath id="flag-ru"><circle cx="18" cy="18" r="18"/></clipPath>
-            <g clip-path="url(#flag-ru)">
-              <rect width="36" height="12" y="0" fill="#ffffff"/>
-              <rect width="36" height="12" y="12" fill="#0039A6"/>
-              <rect width="36" height="12" y="24" fill="#D52B1E"/>
-            </g>
-          </svg>
-        </button>
-
-        <button type="button" class="flag-btn" data-lang="fr" aria-label="Français (wsod.cloud/fr)" aria-pressed="false">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <clipPath id="flag-fr"><circle cx="18" cy="18" r="18"/></clipPath>
-            <g clip-path="url(#flag-fr)">
-              <rect width="12" height="36" x="0" fill="#002395"/>
-              <rect width="12" height="36" x="12" fill="#ffffff"/>
-              <rect width="12" height="36" x="24" fill="#ED2939"/>
-            </g>
-          </svg>
-        </button>
-
-        <button type="button" class="flag-btn" data-lang="ro" aria-label="Română (wsod.cloud)" aria-pressed="false">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <clipPath id="flag-ro"><circle cx="18" cy="18" r="18"/></clipPath>
-            <g clip-path="url(#flag-ro)">
-              <rect width="12" height="36" x="0" fill="#002B7F"/>
-              <rect width="12" height="36" x="12" fill="#FCD116"/>
-              <rect width="12" height="36" x="24" fill="#CE1126"/>
-            </g>
-          </svg>
-        </button>
+        <div class="lang-menu" id="langMenu" role="listbox" aria-label="Languages" hidden></div>
       </div>
 
       <span class="topbar-sep" aria-hidden="true"></span>
@@ -544,6 +508,6 @@
     </button>
   </div>
 
-  <script src="script.js?v=20261217c"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

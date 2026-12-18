@@ -1,33 +1,969 @@
 (() => {
   const WSOD_ORIGIN = 'https://wsod.cloud';
   const CATALOG_URL = 'https://wsod.cloud/visual-catalog.json';
-  const VALID_LANGS = new Set(['en', 'ru', 'fr', 'ro']);
+  const WSOD_CLOUD_LANGS = new Set(['ro', 'en', 'fr', 'ru']);
   const VALID_CATS = new Set(['video', 'foto', 'grafica', 'website', 'audio', 'meta-ads']);
 
-  const RO_COUNTRIES = new Set(['RO', 'MD']);
-  const RU_COUNTRIES = new Set(['RU', 'BY', 'KZ', 'UA', 'KG', 'UZ', 'TJ', 'TM', 'AM', 'AZ', 'GE']);
-  const FR_COUNTRIES = new Set(['FR', 'BE', 'CH', 'LU', 'MC', 'SN', 'CI', 'CM', 'MA', 'TN', 'DZ', 'RE', 'GP', 'MQ']);
+  // 34 languages (Europe + major developed markets). UI, tooltips, WhatsApp
+  // messages, hover folder titles and auto-detection are localized for all.
+  const LANGUAGES = {
+  "en": {
+    "flag": "🇬🇧",
+    "name": "English",
+    "wa": "Hi! I'd like to discuss a project.",
+    "sec": {
+      "video": "Video",
+      "foto": "Photo",
+      "grafica": "Design",
+      "website": "Websites",
+      "audio": "Audio",
+      "meta-ads": "Meta Ads",
+      "brand": "Brand"
+    },
+    "div": {
+      "models": "Models",
+      "brands": "Brands"
+    },
+    "tips": {
+      "wsod": "Made by WSOD.PROD",
+      "brand": "Client",
+      "top": "Top Pick",
+      "ai": "AI Production",
+      "before": "Before / After",
+      "wa": "Order on WhatsApp",
+      "call": "Call now"
+    }
+  },
+  "ro": {
+    "flag": "🇷🇴",
+    "name": "Română",
+    "wa": "Bună ziua, doresc să fac o comandă!",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Grafică",
+      "website": "Website-uri",
+      "audio": "Audio",
+      "meta-ads": "Meta Ads",
+      "brand": "Brand"
+    },
+    "div": {
+      "models": "Modele",
+      "brands": "Branduri"
+    },
+    "tips": {
+      "wsod": "Făcut de WSOD.PROD",
+      "brand": "Client",
+      "top": "Top Proiect",
+      "ai": "Producție AI",
+      "before": "Înainte / După",
+      "wa": "Comandă pe WhatsApp",
+      "call": "Sună acum"
+    }
+  },
+  "ru": {
+    "flag": "🇷🇺",
+    "name": "Русский",
+    "wa": "Здравствуйте! Хочу обсудить проект.",
+    "sec": {
+      "video": "Видео",
+      "foto": "Фото",
+      "grafica": "Дизайн",
+      "website": "Сайты",
+      "audio": "Аудио",
+      "meta-ads": "Реклама",
+      "brand": "Бренд"
+    },
+    "div": {
+      "models": "Модели",
+      "brands": "Бренды"
+    },
+    "tips": {
+      "wsod": "Сделано WSOD.PROD",
+      "brand": "Клиент",
+      "top": "Топ проект",
+      "ai": "AI Продакшн",
+      "before": "До / После",
+      "wa": "Заказать в WhatsApp",
+      "call": "Позвонить"
+    }
+  },
+  "fr": {
+    "flag": "🇫🇷",
+    "name": "Français",
+    "wa": "Bonjour ! Je souhaite discuter d'un projet.",
+    "sec": {
+      "video": "Vidéo",
+      "foto": "Photo",
+      "grafica": "Design",
+      "website": "Sites Web",
+      "audio": "Audio",
+      "meta-ads": "Publicité",
+      "brand": "Marque"
+    },
+    "div": {
+      "models": "Modèles",
+      "brands": "Marques"
+    },
+    "tips": {
+      "wsod": "Créé par WSOD.PROD",
+      "brand": "Client",
+      "top": "Top Projet",
+      "ai": "Production IA",
+      "before": "Avant / Après",
+      "wa": "Commander (WhatsApp)",
+      "call": "Appeler"
+    }
+  },
+  "de": {
+    "flag": "🇩🇪",
+    "name": "Deutsch",
+    "wa": "Hallo! Ich möchte ein Projekt besprechen.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Websites",
+      "audio": "Audio",
+      "meta-ads": "Werbeanzeigen",
+      "brand": "Marke"
+    },
+    "div": {
+      "models": "Models",
+      "brands": "Marken"
+    },
+    "tips": {
+      "wsod": "Erstellt von WSOD.PROD",
+      "brand": "Kunde",
+      "top": "Top-Projekt",
+      "ai": "KI-Produktion",
+      "before": "Vorher / Nachher",
+      "wa": "Per WhatsApp bestellen",
+      "call": "Jetzt anrufen"
+    }
+  },
+  "es": {
+    "flag": "🇪🇸",
+    "name": "Español",
+    "wa": "¡Hola! Me gustaría hablar de un proyecto.",
+    "sec": {
+      "video": "Vídeo",
+      "foto": "Foto",
+      "grafica": "Diseño",
+      "website": "Webs",
+      "audio": "Audio",
+      "meta-ads": "Meta Ads",
+      "brand": "Marca"
+    },
+    "div": {
+      "models": "Modelos",
+      "brands": "Marcas"
+    },
+    "tips": {
+      "wsod": "Hecho por WSOD.PROD",
+      "brand": "Cliente",
+      "top": "Proyecto destacado",
+      "ai": "Producción IA",
+      "before": "Antes / Después",
+      "wa": "Pedir por WhatsApp",
+      "call": "Llamar ahora"
+    }
+  },
+  "it": {
+    "flag": "🇮🇹",
+    "name": "Italiano",
+    "wa": "Ciao! Vorrei parlare di un progetto.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Siti Web",
+      "audio": "Audio",
+      "meta-ads": "Pubblicità",
+      "brand": "Marchio"
+    },
+    "div": {
+      "models": "Modelle",
+      "brands": "Marchi"
+    },
+    "tips": {
+      "wsod": "Creato da WSOD.PROD",
+      "brand": "Cliente",
+      "top": "Progetto top",
+      "ai": "Produzione IA",
+      "before": "Prima / Dopo",
+      "wa": "Ordina su WhatsApp",
+      "call": "Chiama ora"
+    }
+  },
+  "pt": {
+    "flag": "🇵🇹",
+    "name": "Português",
+    "wa": "Olá! Gostaria de falar sobre um projeto.",
+    "sec": {
+      "video": "Vídeo",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Sites",
+      "audio": "Áudio",
+      "meta-ads": "Anúncios",
+      "brand": "Marca"
+    },
+    "div": {
+      "models": "Modelos",
+      "brands": "Marcas"
+    },
+    "tips": {
+      "wsod": "Feito por WSOD.PROD",
+      "brand": "Cliente",
+      "top": "Projeto em destaque",
+      "ai": "Produção IA",
+      "before": "Antes / Depois",
+      "wa": "Pedir no WhatsApp",
+      "call": "Ligar agora"
+    }
+  },
+  "nl": {
+    "flag": "🇳🇱",
+    "name": "Nederlands",
+    "wa": "Hallo! Ik wil graag een project bespreken.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Websites",
+      "audio": "Audio",
+      "meta-ads": "Advertenties",
+      "brand": "Merk"
+    },
+    "div": {
+      "models": "Modellen",
+      "brands": "Merken"
+    },
+    "tips": {
+      "wsod": "Gemaakt door WSOD.PROD",
+      "brand": "Klant",
+      "top": "Topproject",
+      "ai": "AI-productie",
+      "before": "Voor / Na",
+      "wa": "Bestel via WhatsApp",
+      "call": "Bel nu"
+    }
+  },
+  "pl": {
+    "flag": "🇵🇱",
+    "name": "Polski",
+    "wa": "Dzień dobry! Chciałbym porozmawiać o projekcie.",
+    "sec": {
+      "video": "Wideo",
+      "foto": "Zdjęcia",
+      "grafica": "Grafika",
+      "website": "Strony",
+      "audio": "Audio",
+      "meta-ads": "Reklamy",
+      "brand": "Marka"
+    },
+    "div": {
+      "models": "Modelki",
+      "brands": "Marki"
+    },
+    "tips": {
+      "wsod": "Wykonane przez WSOD.PROD",
+      "brand": "Klient",
+      "top": "Wyróżniony projekt",
+      "ai": "Produkcja AI",
+      "before": "Przed / Po",
+      "wa": "Zamów przez WhatsApp",
+      "call": "Zadzwoń teraz"
+    }
+  },
+  "sv": {
+    "flag": "🇸🇪",
+    "name": "Svenska",
+    "wa": "Hej! Jag vill diskutera ett projekt.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Webbplatser",
+      "audio": "Ljud",
+      "meta-ads": "Annonser",
+      "brand": "Varumärke"
+    },
+    "div": {
+      "models": "Modeller",
+      "brands": "Varumärken"
+    },
+    "tips": {
+      "wsod": "Skapat av WSOD.PROD",
+      "brand": "Kund",
+      "top": "Toppprojekt",
+      "ai": "AI-produktion",
+      "before": "Före / Efter",
+      "wa": "Beställ via WhatsApp",
+      "call": "Ring nu"
+    }
+  },
+  "no": {
+    "flag": "🇳🇴",
+    "name": "Norsk",
+    "wa": "Hei! Jeg vil gjerne diskutere et prosjekt.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Nettsteder",
+      "audio": "Lyd",
+      "meta-ads": "Annonser",
+      "brand": "Merkevare"
+    },
+    "div": {
+      "models": "Modeller",
+      "brands": "Merkevarer"
+    },
+    "tips": {
+      "wsod": "Laget av WSOD.PROD",
+      "brand": "Kunde",
+      "top": "Toppprosjekt",
+      "ai": "AI-produksjon",
+      "before": "Før / Etter",
+      "wa": "Bestill på WhatsApp",
+      "call": "Ring nå"
+    }
+  },
+  "da": {
+    "flag": "🇩🇰",
+    "name": "Dansk",
+    "wa": "Hej! Jeg vil gerne drøfte et projekt.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Design",
+      "website": "Hjemmesider",
+      "audio": "Lyd",
+      "meta-ads": "Annoncer",
+      "brand": "Mærke"
+    },
+    "div": {
+      "models": "Modeller",
+      "brands": "Mærker"
+    },
+    "tips": {
+      "wsod": "Lavet af WSOD.PROD",
+      "brand": "Kunde",
+      "top": "Topprojekt",
+      "ai": "AI-produktion",
+      "before": "Før / Efter",
+      "wa": "Bestil via WhatsApp",
+      "call": "Ring nu"
+    }
+  },
+  "fi": {
+    "flag": "🇫🇮",
+    "name": "Suomi",
+    "wa": "Hei! Haluaisin keskustella projektista.",
+    "sec": {
+      "video": "Video",
+      "foto": "Kuva",
+      "grafica": "Design",
+      "website": "Verkkosivut",
+      "audio": "Ääni",
+      "meta-ads": "Mainokset",
+      "brand": "Brändi"
+    },
+    "div": {
+      "models": "Mallit",
+      "brands": "Brändit"
+    },
+    "tips": {
+      "wsod": "Tehnyt WSOD.PROD",
+      "brand": "Asiakas",
+      "top": "Huippuprojekti",
+      "ai": "AI-tuotanto",
+      "before": "Ennen / Jälkeen",
+      "wa": "Tilaa WhatsAppissa",
+      "call": "Soita nyt"
+    }
+  },
+  "is": {
+    "flag": "🇮🇸",
+    "name": "Íslenska",
+    "wa": "Halló! Mig langar að ræða verkefni.",
+    "sec": {
+      "video": "Myndband",
+      "foto": "Ljósmynd",
+      "grafica": "Hönnun",
+      "website": "Vefsíður",
+      "audio": "Hljóð",
+      "meta-ads": "Auglýsingar",
+      "brand": "Vörumerki"
+    },
+    "div": {
+      "models": "Fyrirsætur",
+      "brands": "Vörumerki"
+    },
+    "tips": {
+      "wsod": "Gert af WSOD.PROD",
+      "brand": "Viðskiptavinur",
+      "top": "Toppverkefni",
+      "ai": "AI-framleiðsla",
+      "before": "Fyrir / Eftir",
+      "wa": "Panta á WhatsApp",
+      "call": "Hringja núna"
+    }
+  },
+  "et": {
+    "flag": "🇪🇪",
+    "name": "Eesti",
+    "wa": "Tere! Soovin projektist rääkida.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Disain",
+      "website": "Veebilehed",
+      "audio": "Heli",
+      "meta-ads": "Reklaamid",
+      "brand": "Bränd"
+    },
+    "div": {
+      "models": "Modellid",
+      "brands": "Brändid"
+    },
+    "tips": {
+      "wsod": "Loonud WSOD.PROD",
+      "brand": "Klient",
+      "top": "Tippprojekt",
+      "ai": "AI-toodang",
+      "before": "Enne / Pärast",
+      "wa": "Telli WhatsAppis",
+      "call": "Helista kohe"
+    }
+  },
+  "lv": {
+    "flag": "🇱🇻",
+    "name": "Latviešu",
+    "wa": "Sveiki! Es vēlos pārrunāt projektu.",
+    "sec": {
+      "video": "Video",
+      "foto": "Foto",
+      "grafica": "Dizains",
+      "website": "Tīmekļa vietnes",
+      "audio": "Audio",
+      "meta-ads": "Reklāmas",
+      "brand": "Zīmols"
+    },
+    "div": {
+      "models": "Modeļi",
+      "brands": "Zīmoli"
+    },
+    "tips": {
+      "wsod": "Veidojis WSOD.PROD",
+      "brand": "Klients",
+      "top": "Labākais projekts",
+      "ai": "AI ražošana",
+      "before": "Pirms / Pēc",
+      "wa": "Pasūtīt WhatsApp",
+      "call": "Zvanīt tagad"
+    }
+  },
+  "lt": {
+    "flag": "🇱🇹",
+    "name": "Lietuvių",
+    "wa": "Sveiki! Norėčiau aptarti projektą.",
+    "sec": {
+      "video": "Vaizdo įrašai",
+      "foto": "Nuotraukos",
+      "grafica": "Dizainas",
+      "website": "Svetainės",
+      "audio": "Garso įrašai",
+      "meta-ads": "Reklamos",
+      "brand": "Prekės ženklas"
+    },
+    "div": {
+      "models": "Modeliai",
+      "brands": "Prekės ženklai"
+    },
+    "tips": {
+      "wsod": "Sukūrė WSOD.PROD",
+      "brand": "Klientas",
+      "top": "Geriausias projektas",
+      "ai": "AI gamyba",
+      "before": "Prieš / Po",
+      "wa": "Užsakyti WhatsApp",
+      "call": "Skambinti dabar"
+    }
+  },
+  "cs": {
+    "flag": "🇨🇿",
+    "name": "Čeština",
+    "wa": "Dobrý den! Rád bych probral projekt.",
+    "sec": {
+      "video": "Video",
+      "foto": "Fotografie",
+      "grafica": "Design",
+      "website": "Weby",
+      "audio": "Audio",
+      "meta-ads": "Reklamy",
+      "brand": "Značka"
+    },
+    "div": {
+      "models": "Modely",
+      "brands": "Značky"
+    },
+    "tips": {
+      "wsod": "Vytvořil WSOD.PROD",
+      "brand": "Klient",
+      "top": "Top projekt",
+      "ai": "AI produkce",
+      "before": "Před / Po",
+      "wa": "Objednat přes WhatsApp",
+      "call": "Zavolat nyní"
+    }
+  },
+  "sk": {
+    "flag": "🇸🇰",
+    "name": "Slovenčina",
+    "wa": "Dobrý deň! Rád by som prebral projekt.",
+    "sec": {
+      "video": "Video",
+      "foto": "Fotografie",
+      "grafica": "Dizajn",
+      "website": "Weby",
+      "audio": "Audio",
+      "meta-ads": "Reklamy",
+      "brand": "Značka"
+    },
+    "div": {
+      "models": "Modelky",
+      "brands": "Značky"
+    },
+    "tips": {
+      "wsod": "Vytvoril WSOD.PROD",
+      "brand": "Klient",
+      "top": "Top projekt",
+      "ai": "AI produkcia",
+      "before": "Pred / Po",
+      "wa": "Objednať cez WhatsApp",
+      "call": "Zavolať teraz"
+    }
+  },
+  "hu": {
+    "flag": "🇭🇺",
+    "name": "Magyar",
+    "wa": "Szia! Szeretnék egy projektről beszélni.",
+    "sec": {
+      "video": "Videó",
+      "foto": "Fotó",
+      "grafica": "Grafika",
+      "website": "Weboldalak",
+      "audio": "Hang",
+      "meta-ads": "Hirdetések",
+      "brand": "Márka"
+    },
+    "div": {
+      "models": "Modellek",
+      "brands": "Márkák"
+    },
+    "tips": {
+      "wsod": "Készítette: WSOD.PROD",
+      "brand": "Ügyfél",
+      "top": "Kiemelt projekt",
+      "ai": "AI gyártás",
+      "before": "Előtte / Utána",
+      "wa": "Rendelés WhatsAppon",
+      "call": "Hívás most"
+    }
+  },
+  "sl": {
+    "flag": "🇸🇮",
+    "name": "Slovenščina",
+    "wa": "Pozdravljeni! Rad bi se pogovoril o projektu.",
+    "sec": {
+      "video": "Video",
+      "foto": "Fotografija",
+      "grafica": "Oblikovanje",
+      "website": "Spletna mesta",
+      "audio": "Zvok",
+      "meta-ads": "Oglasi",
+      "brand": "Blagovna znamka"
+    },
+    "div": {
+      "models": "Modeli",
+      "brands": "Blagovne znamke"
+    },
+    "tips": {
+      "wsod": "Ustvaril WSOD.PROD",
+      "brand": "Stranka",
+      "top": "Vrhunski projekt",
+      "ai": "AI produkcija",
+      "before": "Pred / Po",
+      "wa": "Naroči prek WhatsApp",
+      "call": "Pokliči zdaj"
+    }
+  },
+  "hr": {
+    "flag": "🇭🇷",
+    "name": "Hrvatski",
+    "wa": "Bok! Želio bih razgovarati o projektu.",
+    "sec": {
+      "video": "Video",
+      "foto": "Fotografija",
+      "grafica": "Dizajn",
+      "website": "Web stranice",
+      "audio": "Audio",
+      "meta-ads": "Oglasi",
+      "brand": "Brend"
+    },
+    "div": {
+      "models": "Modeli",
+      "brands": "Brendovi"
+    },
+    "tips": {
+      "wsod": "Izradio WSOD.PROD",
+      "brand": "Klijent",
+      "top": "Vrhunski projekt",
+      "ai": "AI produkcija",
+      "before": "Prije / Poslije",
+      "wa": "Naruči preko WhatsAppa",
+      "call": "Nazovi sada"
+    }
+  },
+  "sr": {
+    "flag": "🇷🇸",
+    "name": "Српски",
+    "wa": "Здраво! Желео бих да разговарам о пројекту.",
+    "sec": {
+      "video": "Видео",
+      "foto": "Фотографија",
+      "grafica": "Дизајн",
+      "website": "Сајтови",
+      "audio": "Аудио",
+      "meta-ads": "Огласи",
+      "brand": "Бренд"
+    },
+    "div": {
+      "models": "Модели",
+      "brands": "Брендови"
+    },
+    "tips": {
+      "wsod": "Направио WSOD.PROD",
+      "brand": "Клијент",
+      "top": "Топ пројекат",
+      "ai": "AI продукција",
+      "before": "Пре / После",
+      "wa": "Поручи преко WhatsApp",
+      "call": "Позови сада"
+    }
+  },
+  "bg": {
+    "flag": "🇧🇬",
+    "name": "Български",
+    "wa": "Здравейте! Искам да обсъдим проект.",
+    "sec": {
+      "video": "Видео",
+      "foto": "Снимки",
+      "grafica": "Дизайн",
+      "website": "Уебсайтове",
+      "audio": "Аудио",
+      "meta-ads": "Реклами",
+      "brand": "Марка"
+    },
+    "div": {
+      "models": "Модели",
+      "brands": "Марки"
+    },
+    "tips": {
+      "wsod": "Създадено от WSOD.PROD",
+      "brand": "Клиент",
+      "top": "Топ проект",
+      "ai": "AI продукция",
+      "before": "Преди / След",
+      "wa": "Поръчай в WhatsApp",
+      "call": "Обади се сега"
+    }
+  },
+  "el": {
+    "flag": "🇬🇷",
+    "name": "Ελληνικά",
+    "wa": "Γεια σας! Θα ήθελα να συζητήσουμε ένα έργο.",
+    "sec": {
+      "video": "Βίντεο",
+      "foto": "Φωτογραφία",
+      "grafica": "Σχεδιασμός",
+      "website": "Ιστότοποι",
+      "audio": "Ήχος",
+      "meta-ads": "Διαφημίσεις",
+      "brand": "Μάρκα"
+    },
+    "div": {
+      "models": "Μοντέλα",
+      "brands": "Μάρκες"
+    },
+    "tips": {
+      "wsod": "Δημιουργία WSOD.PROD",
+      "brand": "Πελάτης",
+      "top": "Κορυφαίο έργο",
+      "ai": "Παραγωγή AI",
+      "before": "Πριν / Μετά",
+      "wa": "Παραγγελία στο WhatsApp",
+      "call": "Καλέστε τώρα"
+    }
+  },
+  "tr": {
+    "flag": "🇹🇷",
+    "name": "Türkçe",
+    "wa": "Merhaba! Bir proje hakkında görüşmek istiyorum.",
+    "sec": {
+      "video": "Video",
+      "foto": "Fotoğraf",
+      "grafica": "Tasarım",
+      "website": "Web Siteleri",
+      "audio": "Ses",
+      "meta-ads": "Reklamlar",
+      "brand": "Marka"
+    },
+    "div": {
+      "models": "Modeller",
+      "brands": "Markalar"
+    },
+    "tips": {
+      "wsod": "WSOD.PROD tarafından yapıldı",
+      "brand": "Müşteri",
+      "top": "Öne çıkan proje",
+      "ai": "AI prodüksiyon",
+      "before": "Önce / Sonra",
+      "wa": "WhatsApp ile sipariş ver",
+      "call": "Şimdi ara"
+    }
+  },
+  "uk": {
+    "flag": "🇺🇦",
+    "name": "Українська",
+    "wa": "Вітаю! Хочу обговорити проєкт.",
+    "sec": {
+      "video": "Відео",
+      "foto": "Фото",
+      "grafica": "Дизайн",
+      "website": "Сайти",
+      "audio": "Аудіо",
+      "meta-ads": "Реклама",
+      "brand": "Бренд"
+    },
+    "div": {
+      "models": "Моделі",
+      "brands": "Бренди"
+    },
+    "tips": {
+      "wsod": "Створено WSOD.PROD",
+      "brand": "Клієнт",
+      "top": "Топ проєкт",
+      "ai": "AI продакшн",
+      "before": "До / Після",
+      "wa": "Замовити в WhatsApp",
+      "call": "Зателефонувати"
+    }
+  },
+  "he": {
+    "flag": "🇮🇱",
+    "name": "עברית",
+    "wa": "שלום! אני רוצה לדבר על פרויקט.",
+    "sec": {
+      "video": "וידאו",
+      "foto": "תמונה",
+      "grafica": "עיצוב",
+      "website": "אתרים",
+      "audio": "אודיו",
+      "meta-ads": "פרסום",
+      "brand": "מותג"
+    },
+    "div": {
+      "models": "דוגמנים",
+      "brands": "מותגים"
+    },
+    "tips": {
+      "wsod": "נוצר על ידי WSOD.PROD",
+      "brand": "לקוח",
+      "top": "פרויקט נבחר",
+      "ai": "הפקת AI",
+      "before": "לפני / אחרי",
+      "wa": "הזמנה בוואטסאפ",
+      "call": "התקשר עכשיו"
+    }
+  },
+  "ar": {
+    "flag": "🇦🇪",
+    "name": "العربية",
+    "wa": "مرحباً! أريد مناقشة مشروع.",
+    "sec": {
+      "video": "فيديو",
+      "foto": "صور",
+      "grafica": "تصميم",
+      "website": "مواقع",
+      "audio": "صوت",
+      "meta-ads": "إعلانات",
+      "brand": "علامة"
+    },
+    "div": {
+      "models": "عارضون",
+      "brands": "علامات"
+    },
+    "tips": {
+      "wsod": "من إنشاء WSOD.PROD",
+      "brand": "العميل",
+      "top": "مشروع مميز",
+      "ai": "إنتاج بالذكاء الاصطناعي",
+      "before": "قبل / بعد",
+      "wa": "اطلب عبر واتساب",
+      "call": "اتصل الآن"
+    }
+  },
+  "hi": {
+    "flag": "🇮🇳",
+    "name": "हिन्दी",
+    "wa": "नमस्ते! मैं एक प्रोजेक्ट पर चर्चा करना चाहता हूँ।",
+    "sec": {
+      "video": "वीडियो",
+      "foto": "फोटो",
+      "grafica": "डिज़ाइन",
+      "website": "वेबसाइट्स",
+      "audio": "ऑडियो",
+      "meta-ads": "विज्ञापन",
+      "brand": "ब्रांड"
+    },
+    "div": {
+      "models": "मॉडल",
+      "brands": "ब्रांड"
+    },
+    "tips": {
+      "wsod": "WSOD.PROD द्वारा बनाया गया",
+      "brand": "ग्राहक",
+      "top": "टॉप प्रोजेक्ट",
+      "ai": "AI प्रोडक्शन",
+      "before": "पहले / बाद में",
+      "wa": "WhatsApp पर ऑर्डर करें",
+      "call": "अभी कॉल करें"
+    }
+  },
+  "ja": {
+    "flag": "🇯🇵",
+    "name": "日本語",
+    "wa": "こんにちは！プロジェクトについて相談したいです。",
+    "sec": {
+      "video": "動画",
+      "foto": "写真",
+      "grafica": "デザイン",
+      "website": "ウェブサイト",
+      "audio": "オーディオ",
+      "meta-ads": "広告",
+      "brand": "ブランド"
+    },
+    "div": {
+      "models": "モデル",
+      "brands": "ブランド"
+    },
+    "tips": {
+      "wsod": "WSOD.PROD 制作",
+      "brand": "クライアント",
+      "top": "注目プロジェクト",
+      "ai": "AI 制作",
+      "before": "ビフォー / アフター",
+      "wa": "WhatsApp で注文",
+      "call": "今すぐ電話"
+    }
+  },
+  "ko": {
+    "flag": "🇰🇷",
+    "name": "한국어",
+    "wa": "안녕하세요! 프로젝트에 대해 상담하고 싶습니다.",
+    "sec": {
+      "video": "영상",
+      "foto": "사진",
+      "grafica": "디자인",
+      "website": "웹사이트",
+      "audio": "오디오",
+      "meta-ads": "광고",
+      "brand": "브랜드"
+    },
+    "div": {
+      "models": "모델",
+      "brands": "브랜드"
+    },
+    "tips": {
+      "wsod": "WSOD.PROD 제작",
+      "brand": "고객",
+      "top": "추천 프로젝트",
+      "ai": "AI 제작",
+      "before": "이전 / 이후",
+      "wa": "WhatsApp으로 주문",
+      "call": "지금 전화"
+    }
+  },
+  "zh": {
+    "flag": "🇨🇳",
+    "name": "中文",
+    "wa": "你好！我想聊一个项目。",
+    "sec": {
+      "video": "视频",
+      "foto": "照片",
+      "grafica": "设计",
+      "website": "网站",
+      "audio": "音频",
+      "meta-ads": "广告",
+      "brand": "品牌"
+    },
+    "div": {
+      "models": "模特",
+      "brands": "品牌"
+    },
+    "tips": {
+      "wsod": "由 WSOD.PROD 制作",
+      "brand": "客户",
+      "top": "精选项目",
+      "ai": "AI 制作",
+      "before": "之前 / 之后",
+      "wa": "通过 WhatsApp 下单",
+      "call": "立即致电"
+    }
+  }
+};
+  const VALID_LANGS = new Set(Object.keys(LANGUAGES));
+  const RTL_LANGS = new Set(['ar', 'he']);
 
-  const WA_MESSAGES = {
-    en: "Hi! I'd like to discuss a project.",
-    ru: 'Здравствуйте! Хочу обсудить проект.',
-    fr: "Bonjour ! Je souhaite discuter d'un projet.",
-    ro: 'Bună ziua, doresc să fac o comandă!',
+  const COUNTRY_LANG = {
+    RO: 'ro', MD: 'ro',
+    RU: 'ru', BY: 'ru', KZ: 'ru', KG: 'ru', UZ: 'ru', TJ: 'ru', TM: 'ru',
+    AM: 'hy', AZ: 'tr', GE: 'en',
+    UA: 'uk',
+    FR: 'fr', MC: 'fr', LU: 'fr', SN: 'fr', CI: 'fr', CM: 'fr', MA: 'fr', TN: 'fr', DZ: 'fr', RE: 'fr', GP: 'fr', MQ: 'fr', HT: 'fr',
+    BE: 'fr', CH: 'de',
+    DE: 'de', AT: 'de', LI: 'de',
+    ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es', GT: 'es', CR: 'es', PA: 'es', UY: 'es', PY: 'es', BO: 'es', DO: 'es', PR: 'es', CU: 'es', HN: 'es', SV: 'es', NI: 'es',
+    IT: 'it', SM: 'it', VA: 'it',
+    PT: 'pt', BR: 'pt', AO: 'pt', MZ: 'pt', CV: 'pt', GW: 'pt', ST: 'pt', TL: 'pt',
+    NL: 'nl', SR: 'nl', AW: 'nl', CW: 'nl',
+    PL: 'pl',
+    SE: 'sv', NO: 'no', SJ: 'no', DK: 'da', GL: 'da', FO: 'da',
+    FI: 'fi', AX: 'sv',
+    IS: 'is', EE: 'et', LV: 'lv', LT: 'lt',
+    CZ: 'cs', SK: 'sk', HU: 'hu', SI: 'sl', HR: 'hr', RS: 'sr', BA: 'sr', ME: 'sr', BG: 'bg',
+    GR: 'el', CY: 'el',
+    TR: 'tr',
+    IL: 'he',
+    SA: 'ar', AE: 'ar', EG: 'ar', JO: 'ar', LB: 'ar', KW: 'ar', QA: 'ar', BH: 'ar', OM: 'ar', IQ: 'ar', SY: 'ar', YE: 'ar', LY: 'ar', SD: 'ar', MR: 'ar',
+    IN: 'hi', JP: 'ja', KR: 'ko', CN: 'zh', TW: 'zh', HK: 'zh', MO: 'zh', SG: 'en',
+    AU: 'en', NZ: 'en', US: 'en', CA: 'en', GB: 'en', IE: 'en', UK: 'en', MT: 'en', ZA: 'en',
   };
 
-  const SECTION_LABELS = {
-    en: { video: 'Video', foto: 'Photo', grafica: 'Design', website: 'Websites', audio: 'Audio', 'meta-ads': 'Meta Ads', brand: 'Brand' },
-    ru: { video: 'Видео', foto: 'Фото', grafica: 'Дизайн', website: 'Сайты', audio: 'Аудио', 'meta-ads': 'Реклама', brand: 'Бренд' },
-    fr: { video: 'Vidéo', foto: 'Photo', grafica: 'Design', website: 'Sites Web', audio: 'Audio', 'meta-ads': 'Publicité', brand: 'Marque' },
-    ro: { video: 'Video', foto: 'Foto', grafica: 'Grafică', website: 'Website-uri', audio: 'Audio', 'meta-ads': 'Meta Ads', brand: 'Brand' },
-  };
-
-  const DIVIDER_LABELS = {
-    en: { models: 'Models', brands: 'Brands', portrait: '9:16', square: '1:1', landscape: '16:9' },
-    ru: { models: 'Модели', brands: 'Бренды', portrait: '9:16', square: '1:1', landscape: '16:9' },
-    fr: { models: 'Modèles', brands: 'Marques', portrait: '9:16', square: '1:1', landscape: '16:9' },
-    ro: { models: 'Modele', brands: 'Branduri', portrait: '9:16', square: '1:1', landscape: '16:9' },
-  };
+  const WA_MESSAGES = {};
+  const SECTION_LABELS = {};
+  const DIVIDER_LABELS = {};
+  const TIP_LABELS = {};
+  Object.entries(LANGUAGES).forEach(([code, l]) => {
+    WA_MESSAGES[code] = l.wa;
+    SECTION_LABELS[code] = l.sec;
+    DIVIDER_LABELS[code] = { ...l.div, portrait: '9:16', square: '1:1', landscape: '16:9' };
+    TIP_LABELS[code] = l.tips;
+  });
 
   let currentLang = 'en';
   let catalog = null;
@@ -58,34 +994,62 @@
   let modelMap = new Map();
   let descOpen = false;
 
+  function getLangData(code = currentLang) {
+    return LANGUAGES[code] || LANGUAGES.en;
+  }
+
   function countryToLang(code) {
     const cc = String(code || '').trim().toUpperCase();
     if (!cc) return null;
-    if (RO_COUNTRIES.has(cc)) return 'ro';
-    if (RU_COUNTRIES.has(cc)) return 'ru';
-    if (FR_COUNTRIES.has(cc)) return 'fr';
-    return 'en';
+    return COUNTRY_LANG[cc] || 'en';
   }
 
   function browserToLang() {
     const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-    if (nav.startsWith('ro')) return 'ro';
-    if (nav.startsWith('ru')) return 'ru';
-    if (nav.startsWith('fr')) return 'fr';
+    const base = nav.split('-')[0];
+    const aliases = { iw: 'he', nb: 'no', nn: 'no', in: 'en', zh: 'zh' };
+    const mapped = aliases[base] || base;
+    if (VALID_LANGS.has(nav)) return nav;
+    if (VALID_LANGS.has(mapped)) return mapped;
     return 'en';
   }
 
   function buildWsodUrl(lang, route) {
+    const cloudLang = WSOD_CLOUD_LANGS.has(lang) ? lang : 'en';
     const cleanRoute = route && route !== '/' ? route : '';
-    if (lang === 'ro') {
+    if (cloudLang === 'ro') {
       return `${WSOD_ORIGIN}${cleanRoute || '/'}`;
     }
-    return `${WSOD_ORIGIN}/${lang}${cleanRoute}`;
+    return `${WSOD_ORIGIN}/${cloudLang}${cleanRoute}`;
+  }
+
+  function updateFolderHoverTitles() {
+    const map = getLangData().sec;
+    document.querySelectorAll('[data-folder-title]').forEach((el) => {
+      const key = el.getAttribute('data-folder-title');
+      el.textContent = map[key] || '';
+    });
+  }
+
+  function updateLanguagePickerUI() {
+    const data = getLangData();
+    const flagEl = document.getElementById('langCurrentFlag');
+    const codeEl = document.getElementById('langCurrentCode');
+    const nameEl = document.getElementById('langCurrentName');
+    if (flagEl) flagEl.textContent = data.flag;
+    if (codeEl) codeEl.textContent = currentLang.toUpperCase();
+    if (nameEl) nameEl.textContent = data.name;
+    document.querySelectorAll('.lang-option').forEach((btn) => {
+      const active = btn.getAttribute('data-lang') === currentLang;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
   }
 
   function applyLanguage(lang, persistManual = false) {
     currentLang = VALID_LANGS.has(lang) ? lang : 'en';
     document.documentElement.lang = currentLang;
+    document.documentElement.dir = RTL_LANGS.has(currentLang) ? 'rtl' : 'ltr';
 
     document.querySelectorAll('[data-wsod-route]').forEach((el) => {
       const route = el.getAttribute('data-wsod-route') || '';
@@ -97,24 +1061,80 @@
       explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, route));
     }
     updateExplorerMiniTitle();
+    updateFolderHoverTitles();
+    updateLanguagePickerUI();
 
-    const waHref = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(WA_MESSAGES[currentLang])}`;
+    const waHref = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(WA_MESSAGES[currentLang] || WA_MESSAGES.en)}`;
     const dockWa = document.getElementById('dockWhatsapp');
     const fabWa = document.getElementById('fabWhatsapp');
     if (dockWa) dockWa.setAttribute('href', waHref);
     if (fabWa) fabWa.setAttribute('href', waHref);
-
-    document.querySelectorAll('.flag-btn').forEach((btn) => {
-      const active = btn.getAttribute('data-lang') === currentLang;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
 
     if (persistManual) {
       try {
         sessionStorage.setItem('wsod_online_lang', currentLang);
       } catch (_) {}
     }
+  }
+
+  function initFolderHoverTitles() {
+    document.querySelectorAll('.reference-folder-v2[data-category]').forEach((folder) => {
+      const art = folder.querySelector('.reference-folder-v2-art');
+      if (!art) return;
+      let titleEl = art.querySelector('.folder-hover-title');
+      if (!titleEl) {
+        titleEl = document.createElement('span');
+        titleEl.className = 'folder-hover-title';
+        titleEl.setAttribute('aria-hidden', 'true');
+        titleEl.setAttribute('data-folder-title', folder.getAttribute('data-category') || '');
+        art.appendChild(titleEl);
+      }
+    });
+    updateFolderHoverTitles();
+  }
+
+  function initLanguagePicker() {
+    const picker = document.getElementById('langPicker');
+    const btn = document.getElementById('langPickerBtn');
+    const menu = document.getElementById('langMenu');
+    if (!picker || !btn || !menu) return;
+
+    menu.innerHTML = '';
+    Object.entries(LANGUAGES).forEach(([code, l]) => {
+      const opt = document.createElement('button');
+      opt.type = 'button';
+      opt.className = 'lang-option';
+      opt.setAttribute('role', 'option');
+      opt.setAttribute('data-lang', code);
+      opt.setAttribute('aria-selected', 'false');
+      opt.setAttribute('aria-label', l.name);
+      opt.innerHTML = `<span class="lang-opt-flag" aria-hidden="true">${l.flag}</span><span class="lang-opt-name">${l.name}</span><span class="lang-opt-code">${code.toUpperCase()}</span>`;
+      opt.addEventListener('click', () => {
+        applyLanguage(code, true);
+        setMenuOpen(false);
+        if (!lightbox.hidden) closeLightbox();
+        if (catalog && !explorerView.hidden) syncFromHash();
+      });
+      menu.appendChild(opt);
+    });
+
+    const setMenuOpen = (open) => {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      picker.classList.toggle('is-open', open);
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenuOpen(menu.hidden);
+    });
+    document.addEventListener('click', (e) => {
+      if (!picker.contains(e.target)) setMenuOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    });
+    updateLanguagePickerUI();
   }
 
   async function detectCountryFromCloudflare() {
@@ -204,7 +1224,10 @@
   }
 
   const WEBSITE_HERO_MAP = {
-    'gym-beer-website-preview.png': 'assets/websites/gym-beer-website-preview.webp',
+    'hustlehub.webp': 'assets/websites/hustlehub.webp',
+    'gym-beer.webp': 'assets/websites/gym-beer.webp',
+    'gym-beer-website-preview.png': 'assets/websites/gym-beer.webp',
+    'demenagement-vif.webp': 'assets/websites/demenagement-vif.webp',
     'playspotstore.webp': 'assets/websites/playspotstore.webp',
     'kaayla-soliz.webp': 'assets/websites/kaayla-soliz.webp',
     'avocatdorianpicalau.webp': 'assets/websites/avocatdorianpicalau.webp',
@@ -367,6 +1390,13 @@
     return grid;
   }
 
+  function prettyEntityName(obj) {
+    if (obj && obj.name) return String(obj.name);
+    const slug = String((obj && obj.slug) || '').replace(/[-_]+/g, ' ').trim();
+    if (!slug) return '';
+    return slug.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
   function createCollabPill(brand) {
     const pill = document.createElement('div');
     pill.className = 'tile-collab-pill';
@@ -459,6 +1489,12 @@
     // Monochrome white WSOD × Brand = 🔥 pill on hover
     card.appendChild(createCollabPill(brand));
 
+    const brandTitle = document.createElement('span');
+    brandTitle.className = 'folder-card-title';
+    brandTitle.setAttribute('aria-hidden', 'true');
+    brandTitle.textContent = prettyEntityName(brand);
+    card.appendChild(brandTitle);
+
     const openFn = () => {
       window.location.hash = `${cat}/brand/${encodeURIComponent(brand.id)}`;
     };
@@ -515,6 +1551,12 @@
 
     card.appendChild(createCollabPill(null));
 
+    const modelTitle = document.createElement('span');
+    modelTitle.className = 'folder-card-title';
+    modelTitle.setAttribute('aria-hidden', 'true');
+    modelTitle.textContent = prettyEntityName(model);
+    card.appendChild(modelTitle);
+
     const openFn = () => {
       window.location.hash = `${cat}/model/${encodeURIComponent(model.id)}`;
     };
@@ -565,6 +1607,18 @@
       individualsContainer.className = 'explorer-grid';
       explorerGrid.appendChild(individualsContainer);
       activeItems = sortItemsByRatio(rawItems.filter((it) => it.modelId === filterModelId));
+      appendNextBatch();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    // Audio: show every track directly (no brand-folder collapse), so all
+    // HustleHub masters + CHER66 are immediately playable in one clean grid.
+    if (cat === 'audio') {
+      individualsContainer = document.createElement('div');
+      individualsContainer.className = 'explorer-grid';
+      explorerGrid.appendChild(individualsContainer);
+      activeItems = sortItemsByRatio(rawItems);
       appendNextBatch();
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
@@ -874,13 +1928,6 @@
     lbDescTray?.setAttribute('aria-hidden', descOpen ? 'false' : 'true');
   }
 
-  const TIP_LABELS = {
-    en: { wsod: 'Made by WSOD.PROD', brand: 'Client', top: 'Top Pick', ai: 'AI Production', before: 'Before / After', wa: 'Order on WhatsApp', call: 'Call now' },
-    ru: { wsod: 'Сделано WSOD.PROD', brand: 'Клиент', top: 'Топ проект', ai: 'AI Продакшн', before: 'До / После', wa: 'Заказать в WhatsApp', call: 'Позвонить' },
-    fr: { wsod: 'Créé par WSOD.PROD', brand: 'Client', top: 'Top Projet', ai: 'Production IA', before: 'Avant / Après', wa: 'Commander (WhatsApp)', call: 'Appeler' },
-    ro: { wsod: 'Făcut de WSOD.PROD', brand: 'Client', top: 'Top Proiect', ai: 'Producție AI', before: 'Înainte / După', wa: 'Comandă pe WhatsApp', call: 'Sună acum' },
-  };
-
   function getFormatLabel(fmt) {
     const f = String(fmt || '').toLowerCase();
     if (f.includes('16x9') || f.includes('landscape')) return '16:9';
@@ -1152,14 +2199,6 @@
     }
   });
 
-  // Flag button manual switchers
-  document.querySelectorAll('.flag-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const lang = btn.getAttribute('data-lang');
-      if (lang) applyLanguage(lang, true);
-    });
-  });
-
   // 3D Liquid Glass Logo Tilt & Elastic Wiggle (Idle-Sleep: 0% CPU/GPU when stationary or in gallery)
   function initLiquidLogo() {
     const el = document.getElementById('liquidLogo');
@@ -1266,6 +2305,8 @@
     });
   }
 
+  initFolderHoverTitles();
+  initLanguagePicker();
   initLanguage();
   initLiquidLogo();
   initFastContactFab();
