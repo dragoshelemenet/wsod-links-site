@@ -1699,13 +1699,16 @@
     const card = document.createElement('article');
     card.className = 'oa-card';
 
+    // Same as wsod.cloud: play the master file and build the "Înainte" raw-vocal
+    // branch in real time with Web Audio (center-extracted vocal + filters + grit).
+    // For non-wsod.cloud hosts (CHER66 on R2) fall back to switching to the raw file.
     const masterSrc = item.preview || item.media;
-    const rawSrc = item.media && item.preview && item.media !== item.preview ? item.media : null;
-    const useRawGraph = !rawSrc;
+    const useRawGraph = String(masterSrc || '').startsWith('https://wsod.cloud/');
+    const rawSrc = !useRawGraph && item.media && item.preview && item.media !== item.preview ? item.media : null;
 
     const audio = new Audio();
     audio.preload = 'none';
-    if (useRawGraph && String(masterSrc || '').startsWith('https://wsod.cloud/')) {
+    if (useRawGraph) {
       audio.crossOrigin = 'anonymous';
     }
     audio.src = masterSrc;
@@ -1927,18 +1930,6 @@
       if (dur > 0) audio.currentTime = ratio * dur;
       updateProgress();
     });
-
-    // Footer
-    const foot = document.createElement('div');
-    foot.className = 'oa-footer';
-    const detail = document.createElement('a');
-    detail.className = 'oa-detail-link';
-    detail.href = buildWsodUrl(currentLang, `/audio/${item.slug}`);
-    detail.target = '_blank';
-    detail.rel = 'noopener noreferrer';
-    detail.textContent = 'WSOD.PROD ↗';
-    foot.appendChild(detail);
-    card.appendChild(foot);
 
     return card;
   }
