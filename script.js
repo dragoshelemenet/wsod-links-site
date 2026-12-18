@@ -928,6 +928,8 @@
 };
   const VALID_LANGS = new Set(Object.keys(LANGUAGES));
   const RTL_LANGS = new Set(['ar', 'he']);
+  // Order after the auto-detected language: most used / developed-world languages first, least used last.
+  const POPULAR_ORDER = ['en', 'zh', 'hi', 'es', 'ar', 'pt', 'ru', 'ja', 'de', 'fr', 'ko', 'it', 'tr', 'nl', 'pl', 'uk', 'ro', 'el', 'cs', 'sv', 'hu', 'he', 'da', 'fi', 'no', 'sk', 'bg', 'hr', 'sr', 'lt', 'sl', 'lv', 'et', 'is'];
 
   const COUNTRY_LANG = {
     RO: 'ro', MD: 'ro',
@@ -1070,6 +1072,38 @@
     updateFlagScrollButtons();
   }
 
+  const LANG_STORAGE_KEY = 'wsod_online_lang';
+  const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+
+  function readSavedLang() {
+    try {
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)wsod_online_lang=([a-z]{2})(?:;|$)/i);
+      if (cookieMatch && VALID_LANGS.has(cookieMatch[1].toLowerCase())) return cookieMatch[1].toLowerCase();
+    } catch (_) {}
+    try {
+      const local = localStorage.getItem(LANG_STORAGE_KEY);
+      if (local && VALID_LANGS.has(local)) return local;
+    } catch (_) {}
+    try {
+      const sess = sessionStorage.getItem(LANG_STORAGE_KEY);
+      if (sess && VALID_LANGS.has(sess)) return sess;
+    } catch (_) {}
+    return null;
+  }
+
+  function saveManualLang(lang) {
+    try {
+      sessionStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch (_) {}
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch (_) {}
+    try {
+      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${LANG_STORAGE_KEY}=${encodeURIComponent(lang)}; Max-Age=${LANG_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+    } catch (_) {}
+  }
+
   function applyLanguage(lang, persistManual = false) {
     currentLang = VALID_LANGS.has(lang) ? lang : 'en';
     document.documentElement.lang = currentLang;
@@ -1095,9 +1129,7 @@
     if (fabWa) fabWa.setAttribute('href', waHref);
 
     if (persistManual) {
-      try {
-        sessionStorage.setItem('wsod_online_lang', currentLang);
-      } catch (_) {}
+      saveManualLang(currentLang);
     }
   }
 
@@ -1121,7 +1153,13 @@
     const group = document.getElementById('flagGroup');
     if (!group) return;
     group.innerHTML = '';
-    Object.entries(LANGUAGES).forEach(([code, l]) => {
+    const orderedCodes = POPULAR_ORDER.filter((c) => LANGUAGES[c]);
+    Object.keys(LANGUAGES).forEach((c) => {
+      if (!orderedCodes.includes(c)) orderedCodes.push(c);
+    });
+    orderedCodes.forEach((code) => {
+      const l = LANGUAGES[code];
+      if (!l) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'flag-btn';
@@ -1169,6 +1207,25 @@
     requestAnimationFrame(updateLanguagePickerUI);
   }
 
+  function arrangeFlagsForDetected(detectedCode) {
+    const group = document.getElementById('flagGroup');
+    if (!group || !LANGUAGES[detectedCode]) return;
+    const order = [detectedCode, ...POPULAR_ORDER.filter((c) => c !== detectedCode && LANGUAGES[c])];
+    Object.keys(LANGUAGES).forEach((c) => {
+      if (!order.includes(c)) order.push(c);
+    });
+    const btnMap = new Map();
+    group.querySelectorAll('.flag-btn').forEach((btn) => btnMap.set(btn.getAttribute('data-lang'), btn));
+    group.innerHTML = '';
+    order.forEach((code) => {
+      const btn = btnMap.get(code);
+      if (btn) group.appendChild(btn);
+    });
+    group.scrollLeft = 0;
+    updateLanguagePickerUI();
+    requestAnimationFrame(updateFlagScrollButtons);
+  }
+
   async function detectCountryFromCloudflare() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 1800);
@@ -1206,22 +1263,22 @@
     const params = new URLSearchParams(window.location.search);
     const paramLang = (params.get('lang') || '').toLowerCase();
     if (VALID_LANGS.has(paramLang)) {
-      applyLanguage(paramLang, false);
+      applyLanguage(paramLang, true);
       return;
     }
 
-    try {
-      const saved = sessionStorage.getItem('wsod_online_lang');
-      if (saved && VALID_LANGS.has(saved)) {
-        applyLanguage(saved, false);
-        return;
-      }
-    } catch (_) {}
+    const saved = readSavedLang();
+    if (saved) {
+      applyLanguage(saved, false);
+      return;
+    }
 
     let country = await detectCountryFromCloudflare();
     if (!country) country = await detectCountryFromFallbackApi();
     const ipLang = countryToLang(country);
-    if (ipLang) applyLanguage(ipLang, false);
+    const autoLang = ipLang || browserToLang();
+    applyLanguage(autoLang, false);
+    arrangeFlagsForDetected(autoLang);
   }
 
   // =========================
