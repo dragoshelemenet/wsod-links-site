@@ -1035,14 +1035,36 @@
     });
   }
 
-  const PRIMARY_FLAGS = ['en', 'ru', 'fr', 'ro'];
+  function updateFlagScrollButtons() {
+    const group = document.getElementById('flagGroup');
+    const leftBtn = document.getElementById('flagScrollLeft');
+    const rightBtn = document.getElementById('flagScrollRight');
+    if (!group) return;
+    const max = Math.max(0, group.scrollWidth - group.clientWidth);
+    if (leftBtn) leftBtn.hidden = group.scrollLeft <= 2;
+    if (rightBtn) rightBtn.hidden = group.scrollLeft >= max - 2;
+  }
 
   function updateLanguagePickerUI() {
+    const group = document.getElementById('flagGroup');
     document.querySelectorAll('.flag-btn').forEach((btn) => {
       const active = btn.getAttribute('data-lang') === currentLang;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    if (group) {
+      const activeBtn = group.querySelector('.flag-btn.is-active');
+      if (activeBtn) {
+        const left = activeBtn.offsetLeft - group.offsetLeft;
+        const right = left + activeBtn.offsetWidth;
+        if (left < group.scrollLeft + 2) {
+          group.scrollLeft = Math.max(0, left - 2);
+        } else if (right > group.scrollLeft + group.clientWidth - 2) {
+          group.scrollLeft = right - group.clientWidth + 2;
+        }
+      }
+    }
+    updateFlagScrollButtons();
   }
 
   function applyLanguage(lang, persistManual = false) {
@@ -1096,9 +1118,7 @@
     const group = document.getElementById('flagGroup');
     if (!group) return;
     group.innerHTML = '';
-    PRIMARY_FLAGS.forEach((code) => {
-      const l = LANGUAGES[code];
-      if (!l) return;
+    Object.entries(LANGUAGES).forEach(([code, l]) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'flag-btn';
@@ -1112,6 +1132,7 @@
       flag.alt = '';
       flag.width = 32;
       flag.height = 32;
+      flag.decoding = 'async';
       flag.src = `assets/flags/${code}.svg`;
       btn.appendChild(flag);
       btn.addEventListener('click', () => {
@@ -1121,7 +1142,28 @@
       });
       group.appendChild(btn);
     });
+
+    const leftBtn = document.getElementById('flagScrollLeft');
+    const rightBtn = document.getElementById('flagScrollRight');
+    const scrollFlags = (dir) => {
+      const step = Math.max(80, group.clientWidth * 0.72);
+      group.scrollBy({ left: dir * step, behavior: 'smooth' });
+    };
+    leftBtn?.addEventListener('click', () => scrollFlags(-1));
+    rightBtn?.addEventListener('click', () => scrollFlags(1));
+    group.addEventListener('scroll', updateFlagScrollButtons, { passive: true });
+    group.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        group.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(updateFlagScrollButtons).observe(group);
+    }
+    window.addEventListener('resize', updateFlagScrollButtons);
     updateLanguagePickerUI();
+    requestAnimationFrame(updateLanguagePickerUI);
   }
 
   async function detectCountryFromCloudflare() {
