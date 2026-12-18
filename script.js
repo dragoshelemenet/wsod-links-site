@@ -1133,7 +1133,7 @@
       flag.width = 32;
       flag.height = 32;
       flag.decoding = 'async';
-      flag.src = `assets/flags/${code}.png`;
+      flag.src = `assets/flags/${code}.svg`;
       btn.appendChild(flag);
       btn.addEventListener('click', () => {
         applyLanguage(code, true);
