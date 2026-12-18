@@ -1451,7 +1451,9 @@
     const sign = document.createElement('span');
     sign.className = 'ratio-sign';
     const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
-    sign.innerHTML = `${getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16')}<span>${dLabels[bucket] || '9:16'}</span>`;
+    const sLabels = SECTION_LABELS[currentLang] || SECTION_LABELS.en;
+    const ratioLabel = activeRouteKey === 'grafica' ? (sLabels.grafica || 'Grafică') : (dLabels[bucket] || '9:16');
+    sign.innerHTML = `${getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16')}<span>${ratioLabel}</span>`;
     divider.appendChild(sign);
     section.appendChild(divider);
 
