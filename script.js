@@ -2030,6 +2030,9 @@
     items.forEach((item) => grid.appendChild(createOnlineAudioCard(item, beforeLabel, afterLabel)));
     individualsContainer.appendChild(grid);
     activeItems = items;
+    // Audio uses the dedicated audio cards only — never the 1:1 ratio tile grid.
+    renderedCount = items.length;
+    currentRatioContainers = {};
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -2060,6 +2063,10 @@
       individualsContainer.className = 'explorer-grid';
       explorerGrid.appendChild(individualsContainer);
       activeItems = sortItemsByRatio(rawItems.filter((it) => it.brandId === filterBrandId));
+      if (cat === 'audio') {
+        renderAudioSection(activeItems);
+        return;
+      }
       appendNextBatch();
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
@@ -2339,6 +2346,7 @@
   }
 
   function appendNextBatch() {
+    if (activeRouteKey === 'audio') return;
     if (renderedCount >= activeItems.length) return;
     const end = Math.min(renderedCount + 24, activeItems.length);
     for (let i = renderedCount; i < end; i++) {
