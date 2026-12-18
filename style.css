@@ -77,6 +77,84 @@ video {
   z-index: 0;
 }
 
+/* =========================
+   COLLAB TOP STRIP (HustleHub x WSOD Prod + super small promo ticker)
+   ========================= */
+.collab-top {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 13px 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.collab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.collab-brand-hh {
+  color: #ff9a4d;
+}
+
+.collab-brand-x {
+  color: rgba(255, 255, 255, 0.42);
+  font-weight: 600;
+  font-size: 11px;
+  transform: translateY(-0.5px);
+}
+
+.collab-brand-wsod {
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.collab-promo {
+  width: min(100%, 580px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.collab-promo-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  animation: collabPromoLoop 58s linear infinite;
+}
+
+.collab-promo-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.collab-promo-group span {
+  margin-right: 28px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+@keyframes collabPromoLoop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
 .reference-home-v2 {
   max-width: 980px;
   width: 100%;
@@ -1950,9 +2028,59 @@ video {
 }
 
 @media (max-width: 780px) {
+  .collab-top {
+    padding: 10px 12px 0;
+    gap: 5px;
+  }
+  .collab-brand {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .collab-promo {
+    width: 100%;
+  }
+  .collab-promo-group span {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    margin-right: 22px;
+  }
+
   .reference-home-v2 {
-    padding: 16px 14px 96px;
+    padding: 10px 14px 96px;
     gap: 18px;
+  }
+
+  .explorer-view {
+    padding: 10px 12px 104px;
+  }
+
+  .explorer-topbar {
+    top: 8px;
+    gap: 5px;
+    margin-bottom: 16px;
+    padding: 6px 7px;
+  }
+
+  .exp-btn,
+  .exp-tab {
+    width: 34px;
+    height: 34px;
+  }
+
+  .exp-btn svg,
+  .exp-tab svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .explorer-tabs {
+    gap: 4px;
+    padding: 4px 2px;
+    margin: -4px 0;
+  }
+
+  .explorer-mini-title {
+    margin: -8px auto 14px;
   }
 
   .reference-folders-v2 {
@@ -2170,6 +2298,7 @@ video {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
   padding: 16px 16px 12px;
   border-radius: 22px;
   background:
@@ -2389,14 +2518,54 @@ video {
 
 @media (max-width: 780px) {
   .online-audio-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .oa-card {
+    padding: 14px 13px 12px;
+    gap: 10px;
+    border-radius: 20px;
+  }
+  .oa-head {
+    gap: 8px;
+  }
+  .oa-cover {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+  .oa-title {
+    font-size: 13px;
+  }
+  .oa-sub {
+    font-size: 9.5px;
   }
   .oa-switch {
     padding: 2px;
+    gap: 2px;
   }
   .oa-ab-btn {
     padding: 5px 8px;
-    font-size: 10px;
+    font-size: 9.5px;
+  }
+  .oa-deck {
+    gap: 8px;
+  }
+  .oa-play-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .oa-play-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .oa-waveform {
+    height: 34px;
+    gap: 2px;
+  }
+  .oa-time {
+    font-size: 9.5px;
+    gap: 2px;
   }
   .oa-hint {
     max-width: 150px;
@@ -2540,6 +2709,26 @@ video {
 .flag-scroll-btn svg {
   width: 13px;
   height: 13px;
+}
+
+@media (max-width: 380px) {
+  .explorer-topbar {
+    gap: 4px;
+    padding: 6px;
+  }
+  .exp-btn,
+  .exp-tab {
+    width: 32px;
+    height: 32px;
+  }
+  .exp-btn svg,
+  .exp-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+  .explorer-tabs {
+    gap: 3px;
+  }
 }
 
 @media (max-width: 420px) {
