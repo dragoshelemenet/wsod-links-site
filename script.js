@@ -1055,8 +1055,11 @@
     if (group) {
       const activeBtn = group.querySelector('.flag-btn.is-active');
       if (activeBtn) {
-        const left = activeBtn.offsetLeft - group.offsetLeft;
-        const right = left + activeBtn.offsetWidth;
+        const gr = group.getBoundingClientRect();
+        const ar = activeBtn.getBoundingClientRect();
+        const center = (ar.left + ar.width / 2) - gr.left + group.scrollLeft;
+        const left = center - 16;
+        const right = center + 16;
         if (left < group.scrollLeft + 2) {
           group.scrollLeft = Math.max(0, left - 2);
         } else if (right > group.scrollLeft + group.clientWidth - 2) {

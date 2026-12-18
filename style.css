@@ -2468,6 +2468,26 @@ video {
   justify-content: center;
   background: transparent;
   border: 0;
+  border-radius: 999px;
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 240ms ease;
+}
+
+.flag-scroll-shell .flag-btn:hover {
+  transform: translateY(-2px) scale(1.07);
+  border-color: transparent;
+  opacity: 1;
+}
+
+.flag-scroll-shell .flag-btn.is-active {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 230, 255, 0.95),
+    0 0 0 3px rgba(0, 230, 255, 0.22),
+    0 0 16px rgba(155, 92, 255, 0.6);
 }
 
 .flag-scroll-shell .flag-img {
@@ -2492,11 +2512,8 @@ video {
 
 .flag-scroll-shell .flag-btn.is-active .flag-img {
   opacity: 1;
-  transform: scale(1.06);
-  filter:
-    drop-shadow(0 0 0 1.5px rgba(0, 230, 255, 0.95))
-    drop-shadow(0 0 6px rgba(0, 230, 255, 0.8))
-    drop-shadow(0 0 14px rgba(155, 92, 255, 0.65));
+  transform: scale(1);
+  filter: none;
 }
 
 .flag-scroll-btn {
