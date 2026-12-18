@@ -993,6 +993,10 @@
   const lbDescWrap = document.getElementById('lbDescWrap');
   const lbDescHandle = document.getElementById('lbDescHandle');
   const lbDescTray = document.getElementById('lbDescTray');
+  const collabTop = document.getElementById('collabTop');
+  const collabBrand = document.getElementById('collabBrand');
+  const collabPromo = document.getElementById('collabPromo');
+  const collabPromoTrack = document.getElementById('collabPromoTrack');
   let brandLogoMap = new Map();
   let modelMap = new Map();
   let descOpen = false;
@@ -1278,6 +1282,86 @@
       populateBrandsStrip();
       syncFromHash();
     } catch (_) {}
+  }
+
+  // Top collab strip: "HustleHub x WSOD Prod" shows ONLY on Audio.
+  // Every page gets its own relevant wsod.cloud promo ticker (tiny text).
+  const COLLAB_PROMOS = {
+    home: [
+      'FREE PREVIEW: see the creative direction before full payment',
+      'FREE DEMO: website / landing page layout before full setup',
+      'AUDIO: short free preview before full mix & master',
+      'VIDEO: free rough preview or initial visual direction',
+      'DESIGN: free sample concepts before final delivery',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+    audio: [
+      'WSOD.PROD × HUSTLEHUB.RO: submit your track at Studio HustleHub Bucharest — free cover artwork + 25% off your first WSOD.PROD music video',
+      'AUDIO: short free preview before full mix & master',
+      'FREE PREVIEW: see the creative direction before full payment',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+    video: [
+      'VIDEO: free rough preview or initial visual direction',
+      'FIRST VIDEO / PHOTO FREE',
+      'FREE PREVIEW: see the creative direction before full payment',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+    foto: [
+      'FIRST VIDEO / PHOTO FREE',
+      'FREE PREVIEW: see the creative direction before full payment',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+    grafica: [
+      'DESIGN: free sample concepts before final delivery',
+      'FREE PREVIEW: see the creative direction before full payment',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+    website: [
+      'FREE DEMO: website / landing page layout before full setup',
+      'FREE PREVIEW: see the creative direction before full payment',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+    'meta-ads': [
+      'FREE PREVIEW: see the creative direction before full payment',
+      'REFERRAL: refer a client and get up to 50% bonus',
+      'TELEGRAM: @cherrywsod',
+    ],
+  };
+  let collabStripKey = '';
+
+  function updateCollabStrip() {
+    const onExplorer = !explorerView.hidden;
+    const cat = onExplorer && activeRouteKey ? activeRouteKey : 'home';
+    const isAudio = onExplorer && activeRouteKey === 'audio';
+    const promos = COLLAB_PROMOS[cat] || COLLAB_PROMOS.home;
+    const key = `${cat}|${isAudio ? 'hh' : 'std'}`;
+
+    if (collabBrand) collabBrand.hidden = !isAudio;
+    if (collabTop) collabTop.setAttribute('aria-label', isAudio ? 'HustleHub x WSOD Prod' : 'Offers');
+    if (collabPromo) collabPromo.setAttribute('aria-label', isAudio ? 'Studio HustleHub and wsod.cloud offers' : 'wsod.cloud offers');
+    if (key === collabStripKey || !collabPromoTrack) return;
+    collabStripKey = key;
+    collabPromoTrack.innerHTML = '';
+    for (let copy = 0; copy < 2; copy++) {
+      const group = document.createElement('div');
+      group.className = 'collab-promo-group';
+      promos.forEach((text) => {
+        const item = document.createElement('span');
+        item.textContent = text;
+        group.appendChild(item);
+      });
+      collabPromoTrack.appendChild(group);
+    }
+    collabPromoTrack.style.animation = 'none';
+    void collabPromoTrack.offsetWidth;
+    collabPromoTrack.style.animation = '';
   }
 
   function updateExplorerMiniTitle() {
@@ -1969,6 +2053,7 @@
       explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, `/${cat}`));
     }
     updateExplorerMiniTitle();
+    updateCollabStrip();
 
     if (filterBrandId) {
       individualsContainer = document.createElement('div');
@@ -2139,6 +2224,7 @@
       explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, ''));
     }
     updateExplorerMiniTitle();
+    updateCollabStrip();
 
     appendNextBatch();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2150,6 +2236,7 @@
     activeRouteKey = null;
     explorerView.hidden = true;
     homeView.hidden = false;
+    updateCollabStrip();
   }
 
   function createMediaTile(item, index) {
@@ -2686,5 +2773,6 @@
   initLanguage();
   initLiquidLogo();
   initFastContactFab();
+  updateCollabStrip();
   loadCatalog();
 })();
