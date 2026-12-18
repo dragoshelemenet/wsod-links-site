@@ -93,9 +93,12 @@ video {
   z-index: 2;
 }
 
-.collab-brand {
+.collab-top-brand {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: max-content;
+  flex: 0 0 auto;
   gap: 7px;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
   font-size: 12px;
@@ -2032,7 +2035,7 @@ video {
     padding: 10px 12px 0;
     gap: 5px;
   }
-  .collab-brand {
+  .collab-top-brand {
     font-size: 11px;
     gap: 6px;
   }
