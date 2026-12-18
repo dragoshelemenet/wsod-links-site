@@ -1931,10 +1931,6 @@
     // Footer
     const foot = document.createElement('div');
     foot.className = 'oa-footer';
-    const hint = document.createElement('span');
-    hint.className = 'oa-hint';
-    hint.textContent = `${beforeLabel} / ${afterLabel} · WSOD.PROD`;
-    foot.appendChild(hint);
     const detail = document.createElement('a');
     detail.className = 'oa-detail-link';
     detail.href = buildWsodUrl(currentLang, `/audio/${item.slug}`);
