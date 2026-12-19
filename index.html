@@ -7,7 +7,7 @@
   <meta name="description" content="WSOD.PROD — Visual Portfolio" />
   <meta name="theme-color" content="#050507" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https://wsod.cloud https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev https://api.country.is; frame-src 'self' https://wsod.cloud https://www.youtube.com https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.clarity.ms https://*.clarity.ms; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https://wsod.cloud https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev https://api.country.is https://www.clarity.ms https://*.clarity.ms; frame-src 'self' https://wsod.cloud https://www.youtube.com https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
   <meta property="og:title" content="WSOD.PROD" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://wsod.cloud/og-default.png" />
@@ -520,6 +520,14 @@
     </button>
   </div>
 
+
+  <nav class="wsod-legal-links" aria-label="Legal" style="max-width:920px;margin:0 auto;padding:6px 20px 30px;display:flex;justify-content:center;gap:10px 18px;flex-wrap:wrap;font-family:Inter,system-ui,sans-serif;font-size:12.5px;position:relative;z-index:5">
+    <a href="/privacy.html" style="color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px">Privacy Policy</a>
+    <a href="/cookies.html" style="color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px">Cookie Policy</a>
+    <a href="/terms.html" style="color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px">Terms of Use</a>
+  </nav>
   <script src="script.js?v=20261218u"></script>
+  <script>window.WSOD_CONSENT={key:"wsodonline_cookie_consent_v2",clarityId:"zvm0d0i5tl",preferEn:true,privacyUrl:"/privacy.html",cookiesUrl:"/cookies.html",termsUrl:"/terms.html",privacyUrlRo:"/ro/confidentialitate.html",cookiesUrlRo:"/ro/politica-de-cookies.html",termsUrlRo:"/ro/termeni.html"};</script>
+  <script src="wsod-consent.js?v=20261219a" defer></script>
 </body>
 </html>
