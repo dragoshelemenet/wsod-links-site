@@ -196,3 +196,86 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* WSOD Pulse v2 — cookieless anonymous traffic counter for WSOD Marketing Hub (0 cookies, 0 IP storage) */
+(function () {
+  if (typeof window === 'undefined' || window.__wsodPulseStarted) return;
+  window.__wsodPulseStarted = true;
+  var EP = 'https://wsod.cloud/api/public/pulse-hit';
+  var SITE = 'wsodonline';
+  var sid = '';
+  try {
+    sid = sessionStorage.getItem('wsod_p_sid') || '';
+    if (!sid) {
+      sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      sessionStorage.setItem('wsod_p_sid', sid);
+    }
+  } catch (e) { sid = 'anon'; }
+  var path = location.pathname || '/';
+  var lang = navigator.language || '';
+  var t0 = Date.now();
+  var maxScroll = 0;
+  function measureScroll() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    if (h > 0) {
+      var p = Math.min(100, Math.round((window.scrollY / h) * 100));
+      if (p > maxScroll) maxScroll = p;
+    }
+  }
+  function send(ev, dur, label) {
+    try {
+      var extra = {};
+      if (ev === 'view') {
+        try {
+          var qs = new URLSearchParams(location.search);
+          var parts = [qs.get('utm_source'), qs.get('utm_medium'), qs.get('utm_campaign')].filter(Boolean);
+          extra.utm = parts.join(' / ').slice(0, 60);
+          extra.us = (qs.get('utm_source') || '').slice(0, 60);
+          extra.um = (qs.get('utm_medium') || '').slice(0, 60);
+          extra.uc = (qs.get('utm_campaign') || '').slice(0, 80);
+          extra.ut = (qs.get('utm_term') || '').slice(0, 80);
+          extra.un = (qs.get('utm_content') || '').slice(0, 80);
+          extra.ci = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'ttclid', 'msclkid', 'yclid'].find(function (k) { return qs.get(k); }) || '';
+        } catch (e) {}
+      }
+      var payload = Object.assign({
+        s: SITE,
+        e: ev,
+        p: path,
+        r: ev === 'view' ? (document.referrer || '') : '',
+        d: dur || 0,
+        sc: ev === 'leave' ? maxScroll : 0,
+        lg: lang,
+        vw: (screen.width || window.innerWidth) + 'x' + (screen.height || window.innerHeight),
+        lb: label || '',
+        sid: sid
+      }, extra);
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon && navigator.sendBeacon(EP, new Blob([body], { type: 'text/plain' }))) return;
+      fetch(EP, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  send('view', 0, '');
+  window.addEventListener('scroll', measureScroll, { passive: true });
+  var left = false;
+  function onLeave() {
+    if (left) return;
+    left = true;
+    measureScroll();
+    var sec = Math.round((Date.now() - t0) / 1000);
+    if (sec >= 1) send('leave', sec, '');
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') onLeave(); });
+  window.addEventListener('pagehide', onLeave);
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('a,button') : null;
+    if (!el) return;
+    var h = el.getAttribute('href') || '';
+    var txt = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 36);
+    if (h.indexOf('tel:') === 0) send('call', 0, 'Telefon');
+    else if (h.indexOf('wa.me/') !== -1 || h.indexOf('whatsapp.com') !== -1) send('lead', 0, 'WhatsApp');
+    else if (h.indexOf('t.me/') !== -1) send('lead', 0, 'Telegram');
+    else if (h.indexOf('wsod.cloud') !== -1) send('click', 0, 'wsod.cloud · ' + (txt || h.slice(0, 24)));
+    else if (txt && el.tagName === 'BUTTON') send('click', 0, txt);
+  }, { passive: true });
+})();
