@@ -1132,6 +1132,12 @@
     updateFolderHoverTitles();
     updateLanguagePickerUI();
     updateCollabStrip();
+    if (typeof window.wsodUpdateConsentLang === 'function') {
+      window.wsodUpdateConsentLang(currentLang);
+    }
+    try {
+      document.dispatchEvent(new CustomEvent('wsod:langchange', { detail: { lang: currentLang } }));
+    } catch (_) {}
 
     const waHref = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(WA_MESSAGES[currentLang] || WA_MESSAGES.en)}`;
     const dockWa = document.getElementById('dockWhatsapp');
