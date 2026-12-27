@@ -1240,8 +1240,6 @@ video {
   aspect-ratio: 9 / 16;
   cursor: pointer;
   contain: layout paint style;
-  content-visibility: auto;
-  contain-intrinsic-size: 240px 420px;
   background: rgba(18, 16, 30, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.34);
@@ -2739,5 +2737,986 @@ video {
   .flag-scroll-shell .flag-group {
     width: 116px;
     max-width: 116px;
+  }
+}
+
+/* =========================================================
+   WSOD.CLOUD PARITY: SECTION CHIPS, FOLDERS, OWNER ROWS,
+   GRAPHICS CONTAIN, GAMES, WEBSITE LIVE LINKS & META ADS
+   ========================================================= */
+.ratio-sign-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.exp-quick-links {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.exp-quick-links::-webkit-scrollbar {
+  display: none;
+}
+
+.exp-quick-chip {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  white-space: nowrap;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 220ms ease;
+}
+
+.exp-quick-chip:hover {
+  color: #ffffff;
+  background: rgba(155, 92, 255, 0.24);
+  border-color: rgba(0, 230, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.wsod-grouped-grid {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+
+.wsod-grouped-grid.is-portrait {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wsod-grouped-grid.is-square {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wsod-grouped-grid.is-wide {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.brand-folder-card.is-portrait {
+  aspect-ratio: 9 / 16;
+}
+
+.brand-folder-card.is-square {
+  aspect-ratio: 1 / 1;
+}
+
+.brand-folder-card.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.folder-card-media {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(155, 92, 255, 0.14), rgba(10, 9, 20, 0.96));
+}
+
+.brand-folder-card.is-contain .brand-folder-cover {
+  object-fit: contain;
+  padding: 12px 12px 52px;
+}
+
+.folder-mini-play {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: rgba(12, 10, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 220ms ease, background 180ms ease;
+}
+
+.folder-mini-play svg {
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+}
+
+.brand-folder-card:hover .folder-mini-play {
+  transform: scale(1.08);
+  background: rgba(155, 92, 255, 0.75);
+}
+
+/* Pure white folder logos & emblems (crisp monochrome over every folder) */
+.folder-white-logo-wrap,
+.folder-white-mark-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 46px 26px 68px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 48% at 50% 48%, rgba(6, 5, 14, 0.62) 0%, rgba(6, 5, 14, 0.16) 62%, transparent 100%);
+  transition: opacity 220ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.folder-white-logo {
+  max-width: 72%;
+  max-height: 58%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+}
+
+.folder-white-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: rgba(8, 7, 16, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+}
+
+.folder-white-logo-wrap.is-corner,
+.folder-white-mark-wrap.is-corner {
+  inset: 10px 10px auto auto;
+  padding: 5px 10px;
+  min-width: 44px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(10, 9, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.folder-white-logo-wrap.is-corner .folder-white-logo {
+  max-width: 68px;
+  max-height: 24px;
+  filter: brightness(0) invert(1);
+}
+
+.folder-white-mark-wrap.is-corner .folder-white-mark {
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.folder-white-person-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  max-width: calc(100% - 68px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(10, 9, 20, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.brand-folder-card:hover .folder-white-logo-wrap:not(.is-corner),
+.brand-folder-card:hover .folder-white-mark-wrap:not(.is-corner) {
+  opacity: 0;
+  transform: scale(0.86);
+}
+
+.folder-card-footer-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.folder-card-footer-logo {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+/* WSOD.PROD × HUSTLEHUB.RO Collab Banner (Audio view, 1:1 with wsod.cloud/audio) */
+.hh-collab-banner {
+  margin-top: 22px;
+  padding: 26px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.3);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 107, 0, 0.16) 0%, transparent 55%),
+    radial-gradient(120% 140% at 100% 100%, rgba(140, 90, 255, 0.14) 0%, transparent 55%),
+    rgba(14, 11, 22, 0.68);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.2),
+    0 16px 38px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.hh-collab-logo {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 8px;
+}
+
+.hh-collab-kicker {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff8c38;
+}
+
+.hh-collab-title {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hh-collab-body {
+  margin: 0;
+  max-width: 640px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hh-collab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hh-collab-btn-primary,
+.hh-collab-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 0.88rem;
+  transition: transform 200ms ease, filter 180ms ease, border-color 180ms ease;
+}
+
+.hh-collab-btn-primary {
+  background: #ff6b00;
+  color: #0c0d10;
+  border: 1px solid #ff6b00;
+  font-weight: 800;
+}
+
+.hh-collab-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+}
+
+.hh-collab-btn-primary:hover,
+.hh-collab-btn-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.folder-card-footer {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: rgba(10, 9, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48);
+}
+
+.folder-card-footer-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.folder-card-footer-count {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.media-tile.is-contain {
+  background: radial-gradient(circle at 50% 45%, rgba(145, 95, 255, 0.1), rgba(14, 12, 24, 0.94));
+}
+
+.media-tile.is-contain > img {
+  object-fit: contain;
+  padding: 10px;
+  object-position: center center;
+}
+
+.tile-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgba(10, 9, 22, 0.84);
+  border: 1px solid rgba(206, 196, 255, 0.45);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.tile-duration {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tile-live-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: rgba(12, 10, 24, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 220ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.tile-live-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tile-live-btn:hover {
+  transform: scale(1.1);
+  background: rgba(0, 230, 255, 0.28);
+  border-color: rgba(0, 230, 255, 0.8);
+}
+
+.tile-domain-pill {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 4;
+  max-width: calc(100% - 20px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(10, 9, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Subview header bar (when inside a folder / brand / artist / model) */
+.subview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(16, 13, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.38);
+}
+
+.subview-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.subview-logo {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+}
+
+.subview-logo.is-person {
+  object-fit: cover;
+  padding: 0;
+  border-radius: 999px;
+  filter: none;
+}
+
+.subview-logo-fallback {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.subview-logo-fallback svg {
+  width: 22px;
+  height: 22px;
+}
+
+.subview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.subview-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.subview-sub {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.subview-wsod-link {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.subview-wsod-link:hover {
+  background: rgba(0, 230, 255, 0.2);
+  border-color: rgba(0, 230, 255, 0.6);
+}
+
+/* Owner rows (Brands / Artists / Influencers) */
+.owner-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.owner-chip-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease, border-color 180ms ease;
+}
+
+.owner-chip-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(0, 230, 255, 0.55);
+}
+
+.owner-chip-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px;
+}
+
+.owner-chip-avatar.is-person {
+  border-radius: 999px;
+  object-fit: cover;
+  padding: 0;
+}
+
+.owner-chip-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.owner-chip-fallback svg {
+  width: 14px;
+  height: 14px;
+}
+
+.owner-chip-count {
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Web & 3D Games showcase */
+.games-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(16, 13, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.36);
+}
+
+.game-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+  overflow: hidden;
+  background: #0b0a14;
+}
+
+.game-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 360ms ease;
+}
+
+.game-card-media:hover img {
+  transform: scale(1.04);
+}
+
+.game-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.game-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-card-logo {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px;
+}
+
+.game-card-text {
+  min-width: 0;
+}
+
+.game-card-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.game-card-sub {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.game-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(155, 92, 255, 0.45), rgba(0, 230, 255, 0.35));
+  border: 1px solid rgba(0, 230, 255, 0.5);
+  transition: transform 200ms ease, filter 180ms ease;
+}
+
+.game-play-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.game-play-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+/* Meta Ads NDA card + 4 expandable method folders */
+.meta-nda-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(16, 13, 28, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.4);
+}
+
+.meta-nda-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.meta-nda-badge {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.meta-nda-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.meta-nda-text {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.meta-nda-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.meta-cta-primary,
+.meta-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.meta-cta-primary {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.8), rgba(0, 200, 120, 0.65));
+  color: #07160d;
+  border: 1px solid rgba(37, 211, 102, 0.8);
+}
+
+.meta-cta-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.meta-folders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.meta-folder-card {
+  border-radius: 20px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(16, 13, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.meta-folder-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+
+.meta-folder-summary::-webkit-details-marker {
+  display: none;
+}
+
+.meta-folder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.meta-folder-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #c4b5fd;
+}
+
+.meta-folder-chev {
+  color: rgba(255, 255, 255, 0.6);
+  transition: transform 200ms ease;
+}
+
+.meta-folder-card[open] .meta-folder-chev {
+  transform: rotate(180deg);
+}
+
+.meta-folder-summary h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.meta-folder-summary p {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.meta-folder-body {
+  padding: 0 16px 16px 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+}
+
+.meta-folder-body ul {
+  display: grid;
+  gap: 7px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.meta-samples-dropdown {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+
+.meta-samples-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.meta-samples-summary::-webkit-details-marker {
+  display: none;
+}
+
+.meta-samples-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 14px 18px;
+}
+
+@media (max-width: 900px) {
+  .wsod-grouped-grid.is-portrait,
+  .wsod-grouped-grid.is-square {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wsod-grouped-grid.is-wide,
+  .games-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .wsod-grouped-grid.is-portrait,
+  .wsod-grouped-grid.is-square {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .wsod-grouped-grid.is-wide,
+  .games-showcase-grid,
+  .meta-folders-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .folder-card-footer {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 6px 9px;
+  }
+  .folder-card-footer-name {
+    font-size: 11px;
   }
 }

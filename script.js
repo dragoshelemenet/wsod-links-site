@@ -999,6 +999,9 @@
   const collabPromoTrack = document.getElementById('collabPromoTrack');
   let brandLogoMap = new Map();
   let modelMap = new Map();
+  let talentMap = new Map();
+  let folderMap = new Map();
+  let lightboxItems = [];
   let descOpen = false;
 
   function getLangData(code = currentLang) {
@@ -1128,6 +1131,7 @@
     updateExplorerMiniTitle();
     updateFolderHoverTitles();
     updateLanguagePickerUI();
+    updateCollabStrip();
 
     const waHref = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(WA_MESSAGES[currentLang] || WA_MESSAGES.en)}`;
     const dockWa = document.getElementById('dockWhatsapp');
@@ -1286,53 +1290,199 @@
 
   // Top collab strip: "HustleHub x WSOD Prod" shows ONLY on Audio.
   // Every page gets its own relevant wsod.cloud promo ticker (tiny text).
-  const COLLAB_PROMOS = {
-    home: [
-      'FREE PREVIEW: see the creative direction before full payment',
-      'FREE DEMO: website / landing page layout before full setup',
-      'AUDIO: short free preview before full mix & master',
-      'VIDEO: free rough preview or initial visual direction',
-      'DESIGN: free sample concepts before final delivery',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
-    audio: [
-      'WSOD.PROD × HUSTLEHUB.RO: submit your track at Studio HustleHub Bucharest — free cover artwork + 25% off your first WSOD.PROD music video',
-      'AUDIO: short free preview before full mix & master',
-      'FREE PREVIEW: see the creative direction before full payment',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
-    video: [
-      'VIDEO: free rough preview or initial visual direction',
-      'FIRST VIDEO / PHOTO FREE',
-      'FREE PREVIEW: see the creative direction before full payment',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
-    foto: [
-      'FIRST VIDEO / PHOTO FREE',
-      'FREE PREVIEW: see the creative direction before full payment',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
-    grafica: [
-      'DESIGN: free sample concepts before final delivery',
-      'FREE PREVIEW: see the creative direction before full payment',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
-    website: [
-      'FREE DEMO: website / landing page layout before full setup',
-      'FREE PREVIEW: see the creative direction before full payment',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
-    'meta-ads': [
-      'FREE PREVIEW: see the creative direction before full payment',
-      'REFERRAL: refer a client and get up to 50% bonus',
-      'TELEGRAM: @cherrywsod',
-    ],
+  const COLLAB_PROMOS_BY_LANG = {
+    en: {
+      home: [
+        'FREE PREVIEW: see the creative direction before full payment',
+        'FREE DEMO: website / landing page layout before full setup',
+        'AUDIO: short free preview before full mix & master',
+        'VIDEO: free rough preview or initial visual direction',
+        'DESIGN: free sample concepts before final delivery',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      audio: [
+        'WSOD.PROD × HUSTLEHUB.RO: submit your track at Studio HustleHub Bucharest — free cover artwork + 25% off your first WSOD.PROD music video',
+        'AUDIO: short free preview before full mix & master',
+        'FREE PREVIEW: see the creative direction before full payment',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      video: [
+        'VIDEO: free rough preview or initial visual direction',
+        'FIRST VIDEO / PHOTO FREE',
+        'FREE PREVIEW: see the creative direction before full payment',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      foto: [
+        'FIRST VIDEO / PHOTO FREE',
+        'FREE PREVIEW: see the creative direction before full payment',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      grafica: [
+        'DESIGN: free sample concepts before final delivery',
+        'FREE PREVIEW: see the creative direction before full payment',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      website: [
+        'FREE DEMO: website / landing page layout before full setup',
+        'FREE PREVIEW: see the creative direction before full payment',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      'meta-ads': [
+        'FREE PREVIEW: see the creative direction before full payment',
+        'REFERRAL: refer a client and get up to 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+    },
+    ro: {
+      home: [
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'DEMO GRATUIT: structură website / landing page înainte de implementare',
+        'AUDIO: mostră scurtă gratuită înainte de mix & master complet',
+        'VIDEO: preview brut gratuit sau direcție vizuală inițială',
+        'GRAFICĂ: concepte de probă gratuite înainte de livrarea finală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      audio: [
+        'WSOD.PROD × HUSTLEHUB.RO: înscrie piesa la Studio HustleHub București — copertă gratuită + −25% la primul videoclip WSOD.PROD',
+        'AUDIO: mostră scurtă gratuită înainte de mix & master complet',
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      video: [
+        'VIDEO: preview brut gratuit sau direcție vizuală inițială',
+        'PRIMUL VIDEO / FOTO GRATUIT',
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      foto: [
+        'PRIMUL VIDEO / FOTO GRATUIT',
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      grafica: [
+        'GRAFICĂ: concepte de probă gratuite înainte de livrarea finală',
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      website: [
+        'DEMO GRATUIT: structură website / landing page înainte de implementare',
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+      'meta-ads': [
+        'PREVIEW GRATUIT: vezi direcția creativă înainte de plata integrală',
+        'RECOMANDARE: aduci un client și primești până la 50% bonus',
+        'TELEGRAM: @cherrywsod',
+      ],
+    },
+    fr: {
+      home: [
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'DÉMO GRATUITE : maquette site web / landing page avant la mise en place',
+        'AUDIO : court extrait gratuit avant le mix & master complet',
+        'VIDÉO : premier montage gratuit ou direction visuelle initiale',
+        'DESIGN : propositions de concepts gratuites avant la livraison finale',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+      audio: [
+        'WSOD.PROD × HUSTLEHUB.RO : inscris ton morceau chez Studio HustleHub Bucarest — pochette gratuite + −25% sur ton premier clip WSOD.PROD',
+        'AUDIO : court extrait gratuit avant le mix & master complet',
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+      video: [
+        'VIDÉO : premier montage gratuit ou direction visuelle initiale',
+        'PREMIÈRE VIDÉO / PHOTO GRATUITE',
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+      foto: [
+        'PREMIÈRE VIDÉO / PHOTO GRATUITE',
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+      grafica: [
+        'DESIGN : propositions de concepts gratuites avant la livraison finale',
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+      website: [
+        'DÉMO GRATUITE : maquette site web / landing page avant la mise en place',
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+      'meta-ads': [
+        'APERÇU GRATUIT : voyez la direction créative avant le paiement complet',
+        'PARRAINAGE : recommandez un client et recevez jusqu’à 50% de bonus',
+        'TELEGRAM : @cherrywsod',
+      ],
+    },
+    ru: {
+      home: [
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'БЕСПЛАТНОЕ ДЕМО: макет сайта / лендинга до полной разработки',
+        'АУДИО: короткое бесплатное превью до полного сведения и мастеринга',
+        'ВИДЕО: бесплатный черновой вариант или визуальная концепция',
+        'ДИЗАЙН: бесплатные концепты перед финальной сдачей',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+      audio: [
+        'WSOD.PROD × HUSTLEHUB.RO: запиши трек в Studio HustleHub Бухарест — бесплатная обложка + −25% на первый клип WSOD.PROD',
+        'АУДИО: короткое бесплатное превью до полного сведения и мастеринга',
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+      video: [
+        'ВИДЕО: бесплатный черновой вариант или визуальная концепция',
+        'ПЕРВОЕ ВИДЕО / ФОТО БЕСПЛАТНО',
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+      foto: [
+        'ПЕРВОЕ ВИДЕО / ФОТО БЕСПЛАТНО',
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+      grafica: [
+        'ДИЗАЙН: бесплатные концепты перед финальной сдачей',
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+      website: [
+        'БЕСПЛАТНОЕ ДЕМО: макет сайта / лендинга до полной разработки',
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+      'meta-ads': [
+        'БЕСПЛАТНОЕ ПРЕВЬЮ: оцените креативное направление до полной оплаты',
+        'РЕФЕРАЛ: приведите клиента и получите бонус до 50%',
+        'TELEGRAM: @cherrywsod',
+      ],
+    },
   };
   let collabStripKey = '';
 
@@ -1340,8 +1490,9 @@
     const onExplorer = !explorerView.hidden;
     const cat = onExplorer && activeRouteKey ? activeRouteKey : 'home';
     const isAudio = onExplorer && activeRouteKey === 'audio';
-    const promos = COLLAB_PROMOS[cat] || COLLAB_PROMOS.home;
-    const key = `${cat}|${isAudio ? 'hh' : 'std'}`;
+    const langPromos = COLLAB_PROMOS_BY_LANG[currentLang] || COLLAB_PROMOS_BY_LANG.en;
+    const promos = langPromos[cat] || langPromos.home;
+    const key = `${currentLang}|${cat}|${isAudio ? 'hh' : 'std'}`;
 
     if (collabBrand) collabBrand.hidden = !isAudio;
     if (collabTop) collabTop.setAttribute('aria-label', isAudio ? 'HustleHub x WSOD Prod' : 'Offers');
@@ -1381,39 +1532,214 @@
     }
   }
 
-  const WEBSITE_HERO_MAP = {
-    'hustlehub.webp': 'assets/websites/hustlehub.webp',
-    'gym-beer.webp': 'assets/websites/gym-beer.webp',
-    'gym-beer-website-preview.png': 'assets/websites/gym-beer.webp',
-    'demenagement-vif.webp': 'assets/websites/demenagement-vif.webp',
-    'playspotstore.webp': 'assets/websites/playspotstore.webp',
-    'kaayla-soliz.webp': 'assets/websites/kaayla-soliz.webp',
-    'avocatdorianpicalau.webp': 'assets/websites/avocatdorianpicalau.webp',
-    'wsod-cloud.webp': 'assets/websites/wsod-cloud.webp',
-    'polyhouse.webp': 'assets/websites/polyhouse.webp',
-    'revimed.webp': 'assets/websites/revimed.webp',
-    'bhe-demenagement.webp': 'assets/websites/bhe-demenagement.webp',
-    'everydentalcare.webp': 'assets/websites/everydentalcare.webp',
-    'shop-filtre-md.webp': 'assets/websites/shop-filtre-md.webp',
-    'wsod-online.webp': 'assets/websites/wsod-online.webp',
-    'wsod-online-v2.webp': 'assets/websites/wsod-online.webp',
+  // Exact localized section labels, folder headings, and Meta Ads folders matching wsod.cloud
+  const VIDEO_SECTION_LABELS = {
+    ro: {
+      'video-9x16': 'Videoclipuri 9:16',
+      'video-16x9': 'Videoclipuri 16:9',
+      'video-1x1': 'Videoclipuri 1:1',
+      'lyrics-9x16': 'Videoclipuri cu versuri 9:16',
+      'lyrics-16x9': 'Videoclipuri cu versuri 16:9',
+      'lyrics-1x1': 'Videoclipuri cu versuri 1:1',
+      short: {
+        'video-9x16': 'Video 9:16',
+        'video-16x9': 'Video 16:9',
+        'video-1x1': 'Video 1:1',
+        'lyrics-9x16': 'Versuri 9:16',
+        'lyrics-16x9': 'Versuri 16:9',
+        'lyrics-1x1': 'Versuri 1:1',
+      },
+    },
+    en: {
+      'video-9x16': 'Vertical Videos 9:16',
+      'video-16x9': 'Widescreen Videos 16:9',
+      'video-1x1': 'Square Videos 1:1',
+      'lyrics-9x16': 'Lyric Videos 9:16',
+      'lyrics-16x9': 'Lyric Videos 16:9',
+      'lyrics-1x1': 'Lyric Videos 1:1',
+      short: {
+        'video-9x16': 'Video 9:16',
+        'video-16x9': 'Video 16:9',
+        'video-1x1': 'Video 1:1',
+        'lyrics-9x16': 'Lyrics 9:16',
+        'lyrics-16x9': 'Lyrics 16:9',
+        'lyrics-1x1': 'Lyrics 1:1',
+      },
+    },
+    fr: {
+      'video-9x16': 'Vidéos Verticales 9:16',
+      'video-16x9': 'Vidéos 16:9',
+      'video-1x1': 'Vidéos Carrées 1:1',
+      'lyrics-9x16': 'Lyric Vidéos 9:16',
+      'lyrics-16x9': 'Lyric Vidéos 16:9',
+      'lyrics-1x1': 'Lyric Vidéos 1:1',
+      short: {
+        'video-9x16': 'Vidéo 9:16',
+        'video-16x9': 'Vidéo 16:9',
+        'video-1x1': 'Vidéo 1:1',
+        'lyrics-9x16': 'Lyrics 9:16',
+        'lyrics-16x9': 'Lyrics 16:9',
+        'lyrics-1x1': 'Lyrics 1:1',
+      },
+    },
+    ru: {
+      'video-9x16': 'Вертикальные видео 9:16',
+      'video-16x9': 'Широкоформатные видео 16:9',
+      'video-1x1': 'Квадратные видео 1:1',
+      'lyrics-9x16': 'Лирик-видео 9:16',
+      'lyrics-16x9': 'Лирик-видео 16:9',
+      'lyrics-1x1': 'Лирик-видео 1:1',
+      short: {
+        'video-9x16': 'Видео 9:16',
+        'video-16x9': 'Видео 16:9',
+        'video-1x1': 'Видео 1:1',
+        'lyrics-9x16': 'Лирик 9:16',
+        'lyrics-16x9': 'Лирик 16:9',
+        'lyrics-1x1': 'Лирик 1:1',
+      },
+    },
   };
 
-  function resolveWebsiteHero(rawUrl) {
-    if (!rawUrl) return rawUrl;
-    const base = String(rawUrl).split('?')[0].split('/').pop();
-    return WEBSITE_HERO_MAP[base] || rawUrl;
+  const GRAPHIC_SECTION_LABELS = {
+    ro: {
+      flyer: 'Flyere', macheta: 'Machete', 'carte-vizita': 'Cărți de vizită', certificat: 'Certificate',
+      poster: 'Postere', banner: 'Bannere', meniu: 'Meniuri', ambalaj: 'Ambalaje', eticheta: 'Etichete',
+      'social-media': 'Grafică social media', logo: 'Logo-uri', 'coperta-single': 'Coperți single',
+      'coperta-album': 'Copertă album', 'coperta-ep': 'Coperți EP', 'banner-concert': 'Bannere concert',
+      'poster-eveniment': 'Postere eveniment', 'flyer-eveniment': 'Flyere eveniment',
+      'promo-artist': 'Material promo artist', 'visual-streaming': 'Vizual streaming',
+      'thumbnail-youtube': 'Thumbnail YouTube', altul: 'Altele', allLogos: 'Toate Logo-urile',
+    },
+    en: {
+      flyer: 'Flyers', macheta: 'Print Layouts', 'carte-vizita': 'Business Cards', certificat: 'Certificates',
+      poster: 'Posters', banner: 'Banners', meniu: 'Menus', ambalaj: 'Packaging', eticheta: 'Labels',
+      'social-media': 'Social Media Graphics', logo: 'Logos', 'coperta-single': 'Single Covers',
+      'coperta-album': 'Album Covers', 'coperta-ep': 'EP Covers', 'banner-concert': 'Concert Banners',
+      'poster-eveniment': 'Event Posters', 'flyer-eveniment': 'Event Flyers',
+      'promo-artist': 'Artist Promo Kits', 'visual-streaming': 'Streaming Visuals',
+      'thumbnail-youtube': 'YouTube Thumbnails', altul: 'Other', allLogos: 'All Logos',
+    },
+    fr: {
+      flyer: 'Flyers', macheta: 'Maquettes', 'carte-vizita': 'Cartes de visite', certificat: 'Certificats',
+      poster: 'Affiches', banner: 'Bannières', meniu: 'Menus', ambalaj: 'Emballages', eticheta: 'Étiquettes',
+      'social-media': 'Visuels réseaux sociaux', logo: 'Logos', 'coperta-single': 'Pochettes single',
+      'coperta-album': 'Pochettes album', 'coperta-ep': 'Pochettes EP', 'banner-concert': 'Bannières concert',
+      'poster-eveniment': 'Affiches événement', 'flyer-eveniment': 'Flyers événement',
+      'promo-artist': 'Visuels promo artiste', 'visual-streaming': 'Visuels streaming',
+      'thumbnail-youtube': 'Miniatures YouTube', altul: 'Autres', allLogos: 'Tous les Logos',
+    },
+    ru: {
+      flyer: 'Флаеры', macheta: 'Макеты', 'carte-vizita': 'Визитки', certificat: 'Сертификаты',
+      poster: 'Постеры', banner: 'Баннеры', meniu: 'Меню', ambalaj: 'Упаковка', eticheta: 'Этикетки',
+      'social-media': 'Графика для соцсетей', logo: 'Логотипы', 'coperta-single': 'Обложки синглов',
+      'coperta-album': 'Обложки альбомов', 'coperta-ep': 'Обложки EP', 'banner-concert': 'Концертные баннеры',
+      'poster-eveniment': 'Афиши мероприятий', 'flyer-eveniment': 'Флаеры событий',
+      'promo-artist': 'Промо для артистов', 'visual-streaming': 'Визуалы стриминга',
+      'thumbnail-youtube': 'Обложки YouTube', altul: 'Другое', allLogos: 'Все логотипы',
+    },
+  };
+
+  const EXTRA_UI = {
+    ro: {
+      artists: 'Artiști', influencers: 'Influenceri', photos: 'Poze', websites: 'Website-uri',
+      games: 'Jocuri Web & 3D', openSite: 'Deschide site-ul', playLive: 'Joacă live',
+      openOnWsod: 'Vezi pe wsod.cloud →', allItems: 'Toate', samplesLabel: (n) => `Exemple publice disponibile (${n})`,
+      itemsCount: (n) => (n === 1 ? '1 element' : `${n} elemente`),
+      ndaTitle: 'Portofoliul Meta Ads - regim confidențial (NDA / White-Label)',
+      ndaText: 'Studiile de caz și capturile live din Ads Manager sunt protejate de acorduri NDA și white-label. În privat putem arăta exemple aprobate.',
+      ctaWa: 'Cere ofertă pe WhatsApp →',
+      metaFoldersTitle: 'Ce facem în Meta Ads (Facebook & Instagram)',
+      metaFolders: [
+        { tag: '01 · STRUCTURĂ', title: 'Strategie & Setup Ads Manager', summary: 'Audit cont, Meta Pixel, Conversions API și arhitectură curată pe obiective reale.', bullets: ['Audit complet al contului actual.', 'Configurare corectă Meta Pixel, evenimente de conversie și Conversions API.', 'Structură clară pe obiective: mesaje WhatsApp / DM, lead-uri sau vânzări.', 'Segmentare inteligentă pe orașe și interese fără suprapunere de buget.'] },
+        { tag: '02 · CREATIVE IN-HOUSE', title: 'Reclame Video 9:16, UGC & Foto pentru CTR', summary: 'Producem intern clipurile și vizualurile reclamelor.', bullets: ['Reclame video 9:16 cu hook-uri puternice în primele 2 secunde.', 'Multiple variante de unghiuri de vânzare pentru testare A/B.', 'Bannere statice și carusele făcute special pentru telefon.', 'Montaj rapid și adaptare săptămânală pe baza rezultatelor.'] },
+        { tag: '03 · SCALARE', title: 'Optimizare Zilnică, Remarketing & Scalare', summary: 'Tăiem rapid ce nu performează și mutăm bugetul pe reclamele câștigătoare.', bullets: ['Monitorizare cost per mesaj, CTR, frecvență și calitate lead-uri.', 'Remarketing pentru vizitatorii site-ului și audiența Instagram.', 'Start sigur cu buget mic de test și scalare controlată.', 'Reîmprospătare periodică de creative ca să evităm oboseala audienței.'] },
+        { tag: '04 · TRANSPARENȚĂ', title: 'Contul Rămâne al Tău & Raportare Clară', summary: 'Vezi direct bugetul, rezultatele și ce facem în fiecare săptămână.', bullets: ['Campaniile rulează direct pe contul tău de Ads Manager.', 'Raportare simplă pe WhatsApp / Telegram.', 'Colaborare flexibilă: doar administrare sau pachet complet Creative + Ads.'] },
+      ],
+    },
+    en: {
+      artists: 'Artists', influencers: 'Influencers', photos: 'Photos', websites: 'Websites',
+      games: 'Web & 3D Games', openSite: 'Open live site', playLive: 'Play live',
+      openOnWsod: 'View on wsod.cloud →', allItems: 'All', samplesLabel: (n) => `Available public samples (${n})`,
+      itemsCount: (n) => (n === 1 ? '1 item' : `${n} items`),
+      ndaTitle: 'Meta Ads Portfolio - Confidential (NDA / White-Label)',
+      ndaText: 'Live Ads Manager screenshots and client ad accounts are kept private under NDA and white-label agreements. Approved case metrics are available privately.',
+      ctaWa: 'Ask on WhatsApp →',
+      metaFoldersTitle: 'How we run Meta Ads (Facebook & Instagram)',
+      metaFolders: [
+        { tag: '01 · STRUCTURE', title: 'Strategy & Ads Manager Setup', summary: 'Account audit, Meta Pixel, Conversions API and clean objective-driven structure.', bullets: ['Full audit of your current account to cut wasted spend.', 'Proper Meta Pixel, conversion events and Conversions API setup.', 'Campaigns focused on WhatsApp/IG messages, leads or sales.', 'Smart geo-targeting without audience overlap.'] },
+        { tag: '02 · IN-HOUSE CREATIVES', title: '9:16 Video Ads, UGC & High-CTR Visuals', summary: 'We produce the ad videos and banners in-house.', bullets: ['Vertical 9:16 video ads with scroll-stopping hooks in the first 2 seconds.', 'Multiple sales angles & hook variations for rapid A/B testing.', 'Mobile-first static banners, carousels and clear offers.', 'Weekly creative iteration based on cost per lead or ROAS.'] },
+        { tag: '03 · SCALING', title: 'Daily Optimization, Retargeting & Scaling', summary: 'Pause underperformers early and shift spend to winners.', bullets: ['Continuous monitoring of CPL, CTR, frequency and lead quality.', 'Warm retargeting for website visitors and Instagram engagers.', 'Safe test budget (€15-€30/day) before controlled scaling.', 'Regular creative refreshes to prevent ad fatigue.'] },
+        { tag: '04 · OWNERSHIP', title: 'Your Own Account & Transparent Reporting', summary: 'Zero black boxes: see every euro spent and every result.', bullets: ['Campaigns run inside your own Ads Manager — you keep 100% of Pixel data.', 'Clear weekly WhatsApp/Telegram summaries with spend and leads.', 'Flexible options: media buying only, or full Creative + Meta Ads.'] },
+      ],
+    },
+    fr: {
+      artists: 'Artistes', influencers: 'Influenceurs', photos: 'Photos', websites: 'Sites Web',
+      games: 'Jeux Web & 3D', openSite: 'Ouvrir le site', playLive: 'Jouer en ligne',
+      openOnWsod: 'Voir sur wsod.cloud →', allItems: 'Tout', samplesLabel: (n) => `Exemples publics disponibles (${n})`,
+      itemsCount: (n) => (n === 1 ? '1 élément' : `${n} éléments`),
+      ndaTitle: 'Portfolio Meta Ads - Confidentiel (NDA / Marque Blanche)',
+      ndaText: 'Les captures Ads Manager et comptes clients sont protégés par des accords NDA. Des exemples approuvés peuvent être montrés en privé.',
+      ctaWa: 'Demander sur WhatsApp →',
+      metaFoldersTitle: 'Notre méthode Meta Ads (Facebook & Instagram)',
+      metaFolders: [
+        { tag: '01 · STRUCTURE', title: 'Stratégie & Setup Ads Manager', summary: 'Audit complet, Meta Pixel, Conversions API et structure orientée objectifs réels.', bullets: ['Audit de votre compte existant.', 'Installation propre du Meta Pixel et de l’API Conversions.', 'Campagnes dédiées aux messages WhatsApp/DM, leads ou ventes.', 'Ciblage géographique précis sans chevauchement.'] },
+        { tag: '02 · CRÉATIVES INTERNES', title: 'Publicités Vidéo 9:16, UGC & Visuels CTR', summary: 'Nous produisons vos vidéos et bannières en interne.', bullets: ['Vidéos verticales 9:16 avec accroche dès les 2 premières secondes.', 'Tests A/B sur plusieurs angles marketing et hooks.', 'Bannières et carrousels conçus pour mobile.', 'Adaptation hebdomadaire selon le coût par message ou vente.'] },
+        { tag: '03 · SCALAGE', title: 'Optimisation, Retargeting & Croissance', summary: 'Couper ce qui sous-performe et renforcer les annonces gagnantes.', bullets: ['Suivi régulier du CPL, CTR, répétition et qualité des leads.', 'Remarketing pour visiteurs du site et interactions Instagram.', 'Démarrage maîtrisé avant augmentation contrôlée.', 'Renouvellement créatif contre l’usure publicitaire.'] },
+        { tag: '04 · TRANSPARENCE', title: 'Votre Compte & Reporting Clair', summary: 'Gardez vos données Pixel et voyez chaque euro investi.', bullets: ['Tout tourne sur votre propre Business / Ads Manager.', 'Compte-rendu clair sur WhatsApp/Telegram.', 'Gestion média seule ou pack complet Production + Meta Ads.'] },
+      ],
+    },
+    ru: {
+      artists: 'Артисты', influencers: 'Блогеры', photos: 'Фото', websites: 'Веб-сайты',
+      games: 'Веб-игры и 3D', openSite: 'Открыть сайт', playLive: 'Играть онлайн',
+      openOnWsod: 'Открыть на wsod.cloud →', allItems: 'Все', samplesLabel: (n) => `Доступные публичные примеры (${n})`,
+      itemsCount: (n) => (n === 1 ? '1 элемент' : `${n} элементов`),
+      ndaTitle: 'Портфолио Meta Ads - Конфиденциально (NDA / White-Label)',
+      ndaText: 'Скриншоты рекламных кабинетов и кампании клиентов защищены NDA и white-label. Разрешённые примеры можно запросить лично.',
+      ctaWa: 'Написать в WhatsApp →',
+      metaFoldersTitle: 'Как мы настраиваем Meta Ads (Facebook & Instagram)',
+      metaFolders: [
+        { tag: '01 · СТРУКТУРА', title: 'Стратегия и настройка Ads Manager', summary: 'Аудит кабинета, Meta Pixel, Conversions API и логика кампаний под реальные заявки.', bullets: ['Аудит текущих кампаний.', 'Точная настройка Meta Pixel, событий и Conversions API.', 'Структура на сообщения WhatsApp / DM, лид-формы или продажи.', 'Сегментация по городам без пересечения бюджетов.'] },
+        { tag: '02 · СВОИ КРЕАТИВЫ', title: 'Видеореклама 9:16, UGC и баннеры для CTR', summary: 'Сами снимаем и монтируем рекламные ролики.', bullets: ['Вертикальные 9:16 ролики с сильным хуком в первые 2 секунды.', 'Несколько рекламных углов для A/B-тестирования.', 'Контрастные баннеры и карусели под мобильные экраны.', 'Еженедельная доработка креативов по цене заявки.'] },
+        { tag: '03 · МАСШТАБ', title: 'Оптимизация, ретаргетинг и масштабирование', summary: 'Отключаем слабые связки и усиливаем рабочие объявления.', bullets: ['Контроль CPL, CTR, частоты и качества лидов.', 'Ретаргетинг по посетителям сайта и аудитории Instagram.', 'Безопасный старт с тестового бюджета и плавный рост.', 'Регулярное обновление креативов против выгорания.'] },
+        { tag: '04 · ПРОЗРАЧНОСТЬ', title: 'Ваш кабинет и понятная отчётность', summary: 'Вы видите все расходы и сохраняете всю статистику.', bullets: ['Кампании идут прямо в вашем Ads Manager.', 'Понятный отчёт в WhatsApp или Telegram.', 'Только таргетинг или полный пакет Видео/Фото + Meta Ads.'] },
+      ],
+    },
+  };
+
+  function getExtraUi() {
+    return EXTRA_UI[currentLang] || EXTRA_UI.en;
   }
 
-  function optimizeThumbUrl(rawUrl, width = 384) {
-    if (!rawUrl) return '';
-    const mapped = resolveWebsiteHero(rawUrl);
-    if (mapped !== rawUrl) return mapped;
-    const u = String(rawUrl);
-    if (u.startsWith('https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev/')) {
-      return `${WSOD_ORIGIN}/_next/image?url=${encodeURIComponent(u)}&w=${width}&q=70`;
+  function getVideoSecUi() {
+    return VIDEO_SECTION_LABELS[currentLang] || VIDEO_SECTION_LABELS.en;
+  }
+
+  function getGraphicSecUi() {
+    return GRAPHIC_SECTION_LABELS[currentLang] || GRAPHIC_SECTION_LABELS.en;
+  }
+
+  function getSectionIdForVideo(item) {
+    const isLyrics = String(item.vkind || '').toLowerCase() === 'lyrics';
+    const f = String(item.fmt || '').toLowerCase();
+    const ratio = (f.includes('16x9') || f.includes('landscape')) ? '16x9' : (f.includes('1x1') || f.includes('square')) ? '1x1' : '9x16';
+    return `${isLyrics ? 'lyrics' : 'video'}-${ratio}`;
+  }
+
+  function getDisplayDomain(url) {
+    if (!url) return '';
+    try {
+      return new URL(url).hostname.replace(/^www\./i, '');
+    } catch (_) {
+      return String(url);
     }
-    return u;
+  }
+
+  function resolveWebsiteHero(rawUrl) {
+    return rawUrl || '';
+  }
+
+  function optimizeThumbUrl(rawUrl) {
+    return rawUrl ? String(rawUrl) : '';
   }
 
   function setImgWithFallback(img, rawUrl, width) {
@@ -1453,14 +1779,24 @@
 
   function populateBrandsStrip() {
     if (!catalog || !Array.isArray(catalog.brands) || !brandsTrack || !brandsSection) return;
+    // folderBrands includes Padbol.ro (hidden from home marquee strip, shown as a folder in #video just like wsod.cloud)
     brandLogoMap = new Map();
-    catalog.brands.forEach((b) => {
-      if (b.id && b.logo) brandLogoMap.set(b.id, b);
+    const allBrands = Array.isArray(catalog.folderBrands) && catalog.folderBrands.length > 0
+      ? [...catalog.folderBrands, ...catalog.brands]
+      : catalog.brands;
+    allBrands.forEach((b) => {
+      if (b && b.id && !brandLogoMap.has(b.id)) brandLogoMap.set(b.id, b);
     });
     modelMap = new Map();
     if (Array.isArray(catalog.models)) {
       catalog.models.forEach((m) => {
-        if (m.id) modelMap.set(m.id, m);
+        if (m && m.id) modelMap.set(m.id, m);
+      });
+    }
+    talentMap = new Map();
+    if (Array.isArray(catalog.talents)) {
+      catalog.talents.forEach((t) => {
+        if (t && t.id) talentMap.set(t.id, t);
       });
     }
     const withMedia = catalog.brands.filter((b) => b.logo);
@@ -1472,7 +1808,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'brand-orb';
-      btn.setAttribute('aria-label', brand.slug || 'Brand');
+      btn.setAttribute('aria-label', prettyEntityName(brand) || 'Brand');
       btn.addEventListener('click', () => {
         window.location.hash = `brand/${encodeURIComponent(brand.id)}`;
       });
@@ -1506,11 +1842,15 @@
   const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="8,5 19,12 8,19"/></svg>';
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   const ICON_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/></svg>';
+  const ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+  const ICON_PERSON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>';
+  const ICON_GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
 
   function getRatioBucket(item) {
     const f = String(item.fmt || '').toLowerCase();
     if (f.includes('16x9') || f.includes('landscape') || item.cat === 'website') return 'landscape';
-    if (f.includes('1x1') || f.includes('square') || item.cat === 'audio' || item.cat === 'grafica') return 'square';
+    if (f.includes('1x1') || f.includes('square') || item.cat === 'audio') return 'square';
+    if (item.cat === 'grafica') return 'landscape';
     return 'portrait';
   }
 
@@ -1522,24 +1862,47 @@
   let currentRatioContainers = {};
   let individualsContainer = null;
 
+  function makeSectionDivider(label, iconSvg, count) {
+    const divider = document.createElement('div');
+    divider.className = 'ratio-divider';
+
+    const sign = document.createElement('span');
+    sign.className = 'ratio-sign';
+    const countHtml = Number.isFinite(count) ? `<span class="ratio-sign-count">${count}</span>` : '';
+    sign.innerHTML = `${iconSvg || ''}<span>${label}</span>${countHtml}`;
+    divider.appendChild(sign);
+    return divider;
+  }
+
+  function makeQuickJumpBar(links) {
+    if (!links || links.length === 0) return null;
+    const bar = document.createElement('nav');
+    bar.className = 'exp-quick-links';
+    bar.setAttribute('aria-label', 'Sections');
+    links.forEach(({ label, targetId, count }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'exp-quick-chip';
+      btn.textContent = Number.isFinite(count) ? `${label} (${count})` : label;
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      bar.appendChild(btn);
+    });
+    return bar;
+  }
+
   function getOrCreateRatioGrid(bucket) {
     if (currentRatioContainers[bucket]) return currentRatioContainers[bucket];
 
     const section = document.createElement('div');
     section.className = 'ratio-group';
 
-    const divider = document.createElement('div');
-    divider.className = 'ratio-divider';
-    divider.setAttribute('aria-hidden', 'true');
-
-    const sign = document.createElement('span');
-    sign.className = 'ratio-sign';
     const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
     const sLabels = SECTION_LABELS[currentLang] || SECTION_LABELS.en;
     const ratioLabel = activeRouteKey === 'grafica' ? (sLabels.grafica || 'Grafică') : (dLabels[bucket] || '9:16');
-    sign.innerHTML = `${getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16')}<span>${ratioLabel}</span>`;
-    divider.appendChild(sign);
-    section.appendChild(divider);
+    section.appendChild(makeSectionDivider(ratioLabel, getFormatIcon(bucket === 'landscape' ? '16x9' : bucket === 'square' ? '1x1' : '9x16')));
 
     const grid = document.createElement('div');
     grid.className = `ratio-grid ratio-grid-${bucket}`;
@@ -1594,69 +1957,134 @@
     return pill;
   }
 
-  function createBrandFolderCard(cat, brand, items) {
+  function getShortFolderMark(name) {
+    const raw = String(name || '').trim();
+    const low = raw.toLowerCase();
+    if (low.includes('ribz')) return 'RIBZ';
+    if (low.includes('lost')) return 'LOST';
+    if (low.includes('karaoke') || low.includes('colind')) return 'KARAOKE';
+    if (low.includes('logo')) return 'LOGOS';
+    if (low.includes('white')) return 'WHITE';
+    if (low.includes('hustlehub')) return 'HUSTLEHUB';
+    if (low.includes('alți artiști') || low.includes('alti artisti')) return 'ARTIȘTI';
+    const clean = raw.split(/[·(—-]/)[0].trim();
+    return clean.length <= 12 ? clean.toUpperCase() : clean.slice(0, 10).trim().toUpperCase();
+  }
+
+  function createFolderCard({ name, logo, items, hash, ratio = 'portrait', isPerson = false, isContain = false, wsodHref = null, showPlay = false, eager = false }) {
     const card = document.createElement('div');
-    card.className = 'brand-folder-card';
+    card.className = `brand-folder-card is-${ratio}${isContain ? ' is-contain' : ''}${isPerson ? ' is-person-folder' : ''}`;
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', brand.slug || 'Brand folder');
+    card.setAttribute('aria-label', `${name} (${items.length})`);
 
-    const coverItem = items[0];
-    const coverImg = document.createElement('img');
-    coverImg.className = 'brand-folder-cover';
-    setImgWithFallback(coverImg, coverItem.thumb || coverItem.media, 384);
-    coverImg.alt = '';
-    coverImg.loading = 'lazy';
-    coverImg.decoding = 'async';
-    card.appendChild(coverImg);
+    const coverItem = items[0] || {};
+    const coverSrc = (isPerson && logo) ? logo : (coverItem.thumb || coverItem.media || logo || '');
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'folder-card-media';
+    if (coverSrc) {
+      const coverImg = document.createElement('img');
+      coverImg.className = 'brand-folder-cover';
+      setImgWithFallback(coverImg, coverSrc, 384);
+      coverImg.alt = '';
+      coverImg.loading = eager ? 'eager' : 'lazy';
+      coverImg.decoding = 'async';
+      thumbWrap.appendChild(coverImg);
+    }
+    card.appendChild(thumbWrap);
+
+    if (showPlay) {
+      const miniPlay = document.createElement('span');
+      miniPlay.className = 'folder-mini-play';
+      miniPlay.setAttribute('aria-hidden', 'true');
+      miniPlay.innerHTML = ICON_PLAY;
+      card.appendChild(miniPlay);
+    }
 
     const stackIcon = document.createElement('span');
     stackIcon.className = 'brand-folder-stack-icon';
     stackIcon.setAttribute('aria-hidden', 'true');
-    stackIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+    stackIcon.innerHTML = isPerson ? ICON_PERSON : ICON_FOLDER;
     card.appendChild(stackIcon);
 
-    if (brand && brand.logo) {
-      const logoOrb = document.createElement('span');
-      logoOrb.className = 'brand-folder-logo-orb';
-      logoOrb.setAttribute('aria-hidden', 'true');
-      const lImg = document.createElement('img');
-      setImgWithFallback(lImg, brand.logo, 128);
-      lImg.alt = '';
-      logoOrb.appendChild(lImg);
-      card.appendChild(logoOrb);
+    // Pure white logo / emblem nicely placed on every folder
+    if (logo && !isPerson) {
+      const logoStage = document.createElement('div');
+      logoStage.className = isContain ? 'folder-white-logo-wrap is-corner' : 'folder-white-logo-wrap';
+      logoStage.setAttribute('aria-hidden', 'true');
+      const wImg = document.createElement('img');
+      wImg.className = 'folder-white-logo';
+      setImgWithFallback(wImg, logo, 256);
+      wImg.alt = '';
+      wImg.loading = eager ? 'eager' : 'lazy';
+      wImg.decoding = 'async';
+      logoStage.appendChild(wImg);
+      card.appendChild(logoStage);
+    } else if (!isPerson) {
+      const markWrap = document.createElement('div');
+      markWrap.className = isContain ? 'folder-white-mark-wrap is-corner' : 'folder-white-mark-wrap';
+      markWrap.setAttribute('aria-hidden', 'true');
+      const mark = document.createElement('span');
+      mark.className = 'folder-white-mark';
+      mark.textContent = getShortFolderMark(name);
+      markWrap.appendChild(mark);
+      card.appendChild(markWrap);
+    } else {
+      // Model / Artist portrait: compact white emblem pill tucked cleanly above footer so faces stay unobstructed
+      const pBadge = document.createElement('span');
+      pBadge.className = 'folder-white-person-pill';
+      pBadge.setAttribute('aria-hidden', 'true');
+      pBadge.textContent = getShortFolderMark(name);
+      card.appendChild(pBadge);
     }
 
-    // 3-photo peek fan on hover
-    const peekDeck = document.createElement('div');
-    peekDeck.className = 'folder-peek-deck';
-    peekDeck.setAttribute('aria-hidden', 'true');
+    // 3-photo peek fan on hover (desktop)
     const peekUrls = items.slice(0, 3).map((x) => x.thumb || x.media).filter(Boolean);
-    while (peekUrls.length > 0 && peekUrls.length < 3) peekUrls.push(peekUrls[0]);
-    peekUrls.slice(0, 3).forEach((src, i) => {
-      const pCard = document.createElement('div');
-      pCard.className = `folder-peek-card folder-peek-card-${i + 1}`;
-      const pImg = document.createElement('img');
-      setImgWithFallback(pImg, src, 256);
-      pImg.alt = '';
-      pImg.loading = 'lazy';
-      pImg.decoding = 'async';
-      pCard.appendChild(pImg);
-      peekDeck.appendChild(pCard);
-    });
-    card.appendChild(peekDeck);
+    if (peekUrls.length > 0) {
+      const peekDeck = document.createElement('div');
+      peekDeck.className = 'folder-peek-deck';
+      peekDeck.setAttribute('aria-hidden', 'true');
+      while (peekUrls.length < 3) peekUrls.push(peekUrls[0]);
+      peekUrls.slice(0, 3).forEach((src, i) => {
+        const pCard = document.createElement('div');
+        pCard.className = `folder-peek-card folder-peek-card-${i + 1}`;
+        const pImg = document.createElement('img');
+        setImgWithFallback(pImg, src, 256);
+        pImg.alt = '';
+        pImg.loading = 'lazy';
+        pImg.decoding = 'async';
+        pCard.appendChild(pImg);
+        peekDeck.appendChild(pCard);
+      });
+      card.appendChild(peekDeck);
+    }
 
-    // Monochrome white WSOD × Brand = 🔥 pill on hover
-    card.appendChild(createCollabPill(brand));
-
-    const brandTitle = document.createElement('span');
-    brandTitle.className = 'folder-card-title';
-    brandTitle.setAttribute('aria-hidden', 'true');
-    brandTitle.textContent = prettyEntityName(brand);
-    card.appendChild(brandTitle);
+    // Always-visible glass footer (white mini logo when available + name + count pill)
+    const footer = document.createElement('div');
+    footer.className = 'folder-card-footer';
+    const fLeft = document.createElement('span');
+    fLeft.className = 'folder-card-footer-left';
+    if (logo && !isPerson) {
+      const mini = document.createElement('img');
+      mini.className = 'folder-card-footer-logo';
+      setImgWithFallback(mini, logo, 64);
+      mini.alt = '';
+      fLeft.appendChild(mini);
+    }
+    const fName = document.createElement('span');
+    fName.className = 'folder-card-footer-name';
+    fName.textContent = name;
+    fLeft.appendChild(fName);
+    const fCount = document.createElement('span');
+    fCount.className = 'folder-card-footer-count';
+    fCount.textContent = String(items.length);
+    footer.appendChild(fLeft);
+    footer.appendChild(fCount);
+    card.appendChild(footer);
 
     const openFn = () => {
-      window.location.hash = `${cat}/brand/${encodeURIComponent(brand.id)}`;
+      window.location.hash = hash;
     };
     card.addEventListener('click', openFn);
     card.addEventListener('keydown', (e) => {
@@ -1665,70 +2093,208 @@
         openFn();
       }
     });
+
+    if (wsodHref) {
+      card.dataset.wsodHref = wsodHref;
+    }
 
     return card;
   }
 
-  function createModelFolderCard(cat, model, items) {
-    const card = document.createElement('div');
-    card.className = 'brand-folder-card';
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', model.slug || 'Model folder');
+  function createOwnerRow(title, owners, hashPrefix, catScope, isPerson = false) {
+    if (!owners || owners.length === 0) return null;
+    const section = document.createElement('section');
+    section.className = 'ratio-group owner-row-section';
+    section.appendChild(makeSectionDivider(title, isPerson ? ICON_PERSON : ICON_FOLDER, owners.length));
 
-    const coverSrc = model.avatar || (items[0] && (items[0].thumb || items[0].media)) || '';
-    const coverImg = document.createElement('img');
-    coverImg.className = 'brand-folder-cover';
-    setImgWithFallback(coverImg, coverSrc, 384);
-    coverImg.alt = '';
-    coverImg.loading = 'lazy';
-    coverImg.decoding = 'async';
-    card.appendChild(coverImg);
-
-    const personIcon = document.createElement('span');
-    personIcon.className = 'brand-folder-stack-icon';
-    personIcon.setAttribute('aria-hidden', 'true');
-    personIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>';
-    card.appendChild(personIcon);
-
-    const peekDeck = document.createElement('div');
-    peekDeck.className = 'folder-peek-deck';
-    peekDeck.setAttribute('aria-hidden', 'true');
-    const peekUrls = items.slice(0, 3).map((x) => x.thumb || x.media).filter(Boolean);
-    while (peekUrls.length > 0 && peekUrls.length < 3) peekUrls.push(peekUrls[0]);
-    peekUrls.slice(0, 3).forEach((src, i) => {
-      const pCard = document.createElement('div');
-      pCard.className = `folder-peek-card folder-peek-card-${i + 1}`;
-      const pImg = document.createElement('img');
-      setImgWithFallback(pImg, src, 256);
-      pImg.alt = '';
-      pImg.loading = 'lazy';
-      pImg.decoding = 'async';
-      pCard.appendChild(pImg);
-      peekDeck.appendChild(pCard);
-    });
-    card.appendChild(peekDeck);
-
-    card.appendChild(createCollabPill(null));
-
-    const modelTitle = document.createElement('span');
-    modelTitle.className = 'folder-card-title';
-    modelTitle.setAttribute('aria-hidden', 'true');
-    modelTitle.textContent = prettyEntityName(model);
-    card.appendChild(modelTitle);
-
-    const openFn = () => {
-      window.location.hash = `${cat}/model/${encodeURIComponent(model.id)}`;
-    };
-    card.addEventListener('click', openFn);
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openFn();
+    const grid = document.createElement('div');
+    grid.className = 'owner-chip-grid';
+    owners.forEach(({ entity, items, cover }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'owner-chip-card';
+      const imgSrc = entity.logo || entity.avatar || cover || '';
+      if (imgSrc) {
+        const img = document.createElement('img');
+        img.className = isPerson ? 'owner-chip-avatar is-person' : 'owner-chip-avatar';
+        setImgWithFallback(img, imgSrc, 128);
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        btn.appendChild(img);
+      } else {
+        const fallback = document.createElement('span');
+        fallback.className = 'owner-chip-fallback';
+        fallback.innerHTML = isPerson ? ICON_PERSON : ICON_FOLDER;
+        btn.appendChild(fallback);
       }
+      const label = document.createElement('span');
+      label.className = 'owner-chip-name';
+      label.textContent = prettyEntityName(entity);
+      const count = document.createElement('span');
+      count.className = 'owner-chip-count';
+      count.textContent = String(items.length);
+      btn.appendChild(label);
+      btn.appendChild(count);
+      btn.addEventListener('click', () => {
+        window.location.hash = catScope
+          ? `${catScope}/${hashPrefix}/${encodeURIComponent(entity.id)}`
+          : `${hashPrefix}/${encodeURIComponent(entity.id)}`;
+      });
+      grid.appendChild(btn);
+    });
+    section.appendChild(grid);
+    return section;
+  }
+
+  function resolveItemGroupOwner(item, preferBrand = true) {
+    if (item.unfold) return null;
+    if (item.folder && item.folder.id) {
+      return {
+        kind: 'folder',
+        id: item.folder.id,
+        name: item.folder.name,
+        logo: item.folder.logo || null,
+        href: item.folder.href || null,
+        isPerson: false,
+      };
+    }
+    if (preferBrand && item.brandId && brandLogoMap.has(item.brandId)) {
+      const b = brandLogoMap.get(item.brandId);
+      return {
+        kind: 'brand',
+        id: b.id,
+        name: prettyEntityName(b),
+        logo: b.logo || null,
+        href: `/brand/${b.slug}`,
+        isPerson: false,
+      };
+    }
+    if (item.talentId && talentMap.has(item.talentId)) {
+      const t = talentMap.get(item.talentId);
+      return {
+        kind: 'talent',
+        id: t.id,
+        name: prettyEntityName(t),
+        logo: t.avatar || null,
+        href: `/${t.kind === 'influencer' ? 'influencer' : 'artist'}/${t.slug}`,
+        isPerson: true,
+      };
+    }
+    if (item.modelId && modelMap.has(item.modelId)) {
+      const m = modelMap.get(item.modelId);
+      return {
+        kind: 'model',
+        id: m.id,
+        name: prettyEntityName(m),
+        logo: m.avatar || null,
+        href: `/model/${m.slug}`,
+        isPerson: true,
+      };
+    }
+    return null;
+  }
+
+  function renderGroupedSectionGrid(container, cat, items, { ratio = 'portrait', isContain = false, scopeKey = '', singleFolderTitle = null, showPlay = false }) {
+    const grid = document.createElement('div');
+    grid.className = `wsod-grouped-grid is-${ratio}`;
+
+    if (singleFolderTitle && items.length >= 2) {
+      const fId = `single-${cat}-${scopeKey}`;
+      folderMap.set(fId, {
+        name: singleFolderTitle,
+        logo: null,
+        href: `/${cat}`,
+        items,
+        cat,
+        ratio,
+        isContain,
+      });
+      grid.appendChild(createFolderCard({
+        name: singleFolderTitle,
+        logo: null,
+        items,
+        hash: `${cat}/folder/${encodeURIComponent(fId)}`,
+        ratio,
+        isContain,
+        showPlay,
+      }));
+      container.appendChild(grid);
+      return;
+    }
+
+    const byKey = new Map();
+    items.forEach((it) => {
+      const owner = resolveItemGroupOwner(it);
+      if (!owner) return;
+      const key = `${owner.kind}:${owner.id}`;
+      if (!byKey.has(key)) byKey.set(key, { owner, items: [] });
+      byKey.get(key).items.push(it);
     });
 
-    return card;
+    const emitted = new Set();
+    const singles = [];
+    let cardCount = 0;
+
+    items.forEach((it) => {
+      const owner = resolveItemGroupOwner(it);
+      if (owner) {
+        const key = `${owner.kind}:${owner.id}`;
+        const group = byKey.get(key);
+        if (group && group.items.length >= 2) {
+          if (!emitted.has(key)) {
+            emitted.add(key);
+            const scopeSuffix = scopeKey ? `/${encodeURIComponent(scopeKey)}` : '';
+            const eager = cardCount < 8;
+            cardCount += 1;
+            if (owner.kind === 'folder') {
+              const mapId = scopeKey ? `${owner.id}__${scopeKey}` : owner.id;
+              folderMap.set(mapId, {
+                name: owner.name,
+                logo: owner.logo,
+                href: owner.href,
+                items: group.items,
+                cat,
+                ratio,
+                isContain,
+              });
+              grid.appendChild(createFolderCard({
+                name: owner.name,
+                logo: owner.logo,
+                items: group.items,
+                hash: `${cat}/folder/${encodeURIComponent(mapId)}`,
+                ratio,
+                isPerson: owner.isPerson,
+                isContain,
+                wsodHref: owner.href,
+                showPlay,
+                eager,
+              }));
+            } else {
+              grid.appendChild(createFolderCard({
+                name: owner.name,
+                logo: owner.logo,
+                items: group.items,
+                hash: `${cat}/${owner.kind}/${encodeURIComponent(owner.id)}${scopeSuffix}`,
+                ratio,
+                isPerson: owner.isPerson,
+                isContain,
+                wsodHref: owner.href,
+                showPlay,
+                eager,
+              }));
+            }
+          }
+          return;
+        }
+      }
+      singles.push(it);
+      const eager = cardCount < 8;
+      cardCount += 1;
+      grid.appendChild(createMediaTile(it, singles.length - 1, singles, { forceRatio: ratio, isContain, eager }));
+    });
+
+    container.appendChild(grid);
   }
 
   // =========================
@@ -2036,188 +2602,10 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  function openCategory(cat, filterBrandId = null, filterModelId = null) {
-    if (!catalog || !catalog.items) return;
+  function prepareExplorerView(routeKey, extRoute = null) {
     stopActiveAudio();
-    activeRouteKey = cat;
-    const rawItems = catalog.items[cat] || [];
-    renderedCount = 0;
-    currentRatioContainers = {};
-
-    homeView.hidden = true;
-    explorerView.hidden = false;
-    explorerGrid.innerHTML = '';
-
-    document.querySelectorAll('.exp-tab').forEach((tab) => {
-      tab.classList.toggle('is-active', tab.getAttribute('data-tab') === cat);
-    });
-
-    if (explorerExtLink) {
-      explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, `/${cat}`));
-    }
-    updateExplorerMiniTitle();
-    updateCollabStrip();
-
-    if (filterBrandId) {
-      individualsContainer = document.createElement('div');
-      individualsContainer.className = 'explorer-grid';
-      explorerGrid.appendChild(individualsContainer);
-      activeItems = sortItemsByRatio(rawItems.filter((it) => it.brandId === filterBrandId));
-      if (cat === 'audio') {
-        renderAudioSection(activeItems);
-        return;
-      }
-      appendNextBatch();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return;
-    }
-
-    if (filterModelId) {
-      individualsContainer = document.createElement('div');
-      individualsContainer.className = 'explorer-grid';
-      explorerGrid.appendChild(individualsContainer);
-      activeItems = sortItemsByRatio(rawItems.filter((it) => it.modelId === filterModelId));
-      appendNextBatch();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return;
-    }
-
-    // Audio: show every track directly (no brand-folder collapse), so all
-    // HustleHub masters + CHER66 are immediately playable in one clean grid.
-    if (cat === 'audio') {
-      individualsContainer = document.createElement('div');
-      individualsContainer.className = 'explorer-grid';
-      explorerGrid.appendChild(individualsContainer);
-      renderAudioSection(rawItems);
-      return;
-    }
-
-    // In Photo (#foto): group PersonModel folders FIRST
-    const byModel = new Map();
-    const afterModels = [];
-    if (cat === 'foto') {
-      rawItems.forEach((it) => {
-        if (it.modelId && modelMap.has(it.modelId)) {
-          if (!byModel.has(it.modelId)) byModel.set(it.modelId, []);
-          byModel.get(it.modelId).push(it);
-        } else {
-          afterModels.push(it);
-        }
-      });
-    } else {
-      afterModels.push(...rawItems);
-    }
-
-    const modelEntries = [];
-    byModel.forEach((items, modelId) => {
-      if (items.length >= 2) {
-        modelEntries.push({ model: modelMap.get(modelId), items });
-      } else {
-        afterModels.push(...items);
-      }
-    });
-    modelEntries.sort((a, b) => b.items.length - a.items.length);
-
-    if (modelEntries.length > 0) {
-      const modelSection = document.createElement('div');
-      modelSection.className = 'ratio-group';
-
-      const mDiv = document.createElement('div');
-      mDiv.className = 'ratio-divider';
-      mDiv.setAttribute('aria-hidden', 'true');
-      const mSign = document.createElement('span');
-      mSign.className = 'ratio-sign';
-      const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
-      mSign.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg><span>${dLabels.models}</span>`;
-      mDiv.appendChild(mSign);
-      modelSection.appendChild(mDiv);
-
-      const modelGrid = document.createElement('div');
-      modelGrid.className = 'brand-folders-grid';
-      modelEntries.forEach(({ model, items }) => {
-        modelGrid.appendChild(createModelFolderCard(cat, model, items));
-      });
-      modelSection.appendChild(modelGrid);
-      explorerGrid.appendChild(modelSection);
-    }
-
-    // Group remaining items by client brand (2+ items -> Client Brand Folder below individuals)
-    const byBrand = new Map();
-    const singles = [];
-    afterModels.forEach((it) => {
-      if (it.brandId && brandLogoMap.has(it.brandId)) {
-        if (!byBrand.has(it.brandId)) byBrand.set(it.brandId, []);
-        byBrand.get(it.brandId).push(it);
-      } else {
-        singles.push(it);
-      }
-    });
-
-    const folderEntries = [];
-    byBrand.forEach((items, brandId) => {
-      if (items.length >= 2) {
-        folderEntries.push({ brand: brandLogoMap.get(brandId), items });
-      } else {
-        singles.push(...items);
-      }
-    });
-
-    folderEntries.sort((a, b) => b.items.length - a.items.length);
-
-    // Individual items container (placed AFTER model folders in #foto, FIRST in other categories)
-    individualsContainer = document.createElement('div');
-    individualsContainer.className = 'explorer-grid';
-    explorerGrid.appendChild(individualsContainer);
-
-    activeItems = sortItemsByRatio(singles);
-    appendNextBatch();
-
-    // Client Brand Folders BELOW individual items
-    if (folderEntries.length > 0) {
-      const folderSection = document.createElement('div');
-      folderSection.className = 'ratio-group';
-
-      const divider = document.createElement('div');
-      divider.className = 'ratio-divider';
-      divider.setAttribute('aria-hidden', 'true');
-      const sign = document.createElement('span');
-      sign.className = 'ratio-sign';
-      const bLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
-      const isOnlyWsod = folderEntries.length === 1 && String(folderEntries[0].brand?.slug || '').toLowerCase().includes('wsod');
-      const folderLabel = isOnlyWsod ? 'WSOD.PROD' : bLabels.brands;
-      sign.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>${folderLabel}</span>`;
-      divider.appendChild(sign);
-      folderSection.appendChild(divider);
-
-      const folderGrid = document.createElement('div');
-      folderGrid.className = 'brand-folders-grid';
-      folderEntries.forEach(({ brand, items }) => {
-        folderGrid.appendChild(createBrandFolderCard(cat, brand, items));
-      });
-      folderSection.appendChild(folderGrid);
-      explorerGrid.appendChild(folderSection);
-    }
-
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  function openBrand(brandId) {
-    if (!catalog || !catalog.items) return;
-    stopActiveAudio();
-    activeRouteKey = 'brand';
-
-    const all = [];
-    const seen = new Set();
-    Object.values(catalog.items).forEach((arr) => {
-      arr.forEach((it) => {
-        if (it.brandId === brandId && !seen.has(it.id)) {
-          seen.add(it.id);
-          all.push(it);
-        }
-      });
-    });
-
-    activeItems = sortItemsByRatio(all.length > 0 ? all : (catalog.items.foto || []).slice(0, 24));
+    activeRouteKey = routeKey;
+    activeItems = [];
     renderedCount = 0;
     currentRatioContainers = {};
     individualsContainer = null;
@@ -2226,14 +2614,692 @@
     explorerView.hidden = false;
     explorerGrid.innerHTML = '';
 
-    document.querySelectorAll('.exp-tab').forEach((tab) => tab.classList.remove('is-active'));
+    document.querySelectorAll('.exp-tab').forEach((tab) => {
+      tab.classList.toggle('is-active', tab.getAttribute('data-tab') === routeKey);
+    });
+
     if (explorerExtLink) {
-      explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, ''));
+      const target = extRoute !== null ? extRoute : (VALID_CATS.has(routeKey) ? `/${routeKey}` : '');
+      explorerExtLink.setAttribute('href', buildWsodUrl(currentLang, target));
     }
     updateExplorerMiniTitle();
     updateCollabStrip();
+  }
 
+  function buildSubHeader({ name, logo, count, wsodHref, isPerson = false }) {
+    const ui = getExtraUi();
+    const head = document.createElement('div');
+    head.className = 'subview-header';
+
+    const left = document.createElement('div');
+    left.className = 'subview-header-left';
+    if (logo) {
+      const img = document.createElement('img');
+      img.className = isPerson ? 'subview-logo is-person' : 'subview-logo';
+      setImgWithFallback(img, logo, 128);
+      img.alt = '';
+      left.appendChild(img);
+    } else {
+      const ico = document.createElement('span');
+      ico.className = 'subview-logo-fallback';
+      ico.innerHTML = isPerson ? ICON_PERSON : ICON_FOLDER;
+      left.appendChild(ico);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'subview-meta';
+    const title = document.createElement('h2');
+    title.className = 'subview-title';
+    title.textContent = name;
+    const sub = document.createElement('span');
+    sub.className = 'subview-sub';
+    sub.textContent = ui.itemsCount(count);
+    meta.appendChild(title);
+    meta.appendChild(sub);
+    left.appendChild(meta);
+    head.appendChild(left);
+
+    if (wsodHref) {
+      const link = document.createElement('a');
+      link.className = 'subview-wsod-link';
+      link.href = buildWsodUrl(currentLang, wsodHref);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = ui.openOnWsod;
+      head.appendChild(link);
+    }
+    return head;
+  }
+
+  function collectOwnersByKind(items, kind) {
+    const map = new Map();
+    items.forEach((it) => {
+      if (kind === 'brand' && it.brandId && brandLogoMap.has(it.brandId)) {
+        const b = brandLogoMap.get(it.brandId);
+        if (!b.visible && b.visible !== undefined) return;
+        if (!map.has(b.id)) map.set(b.id, { entity: b, items: [], cover: it.thumb || it.media });
+        map.get(b.id).items.push(it);
+      } else if ((kind === 'artist' || kind === 'influencer') && it.talentId && talentMap.has(it.talentId)) {
+        const t = talentMap.get(it.talentId);
+        if ((t.kind || 'artist') !== kind) return;
+        if (!map.has(t.id)) map.set(t.id, { entity: t, items: [], cover: t.avatar || it.thumb || it.media });
+        map.get(t.id).items.push(it);
+      } else if (kind === 'model' && it.modelId && modelMap.has(it.modelId)) {
+        const m = modelMap.get(it.modelId);
+        if (!map.has(m.id)) map.set(m.id, { entity: m, items: [], cover: m.avatar || it.thumb || it.media });
+        map.get(m.id).items.push(it);
+      }
+    });
+    return [...map.values()].sort((a, b) => prettyEntityName(a.entity).localeCompare(prettyEntityName(b.entity)));
+  }
+
+  function renderVideoCategory() {
+    prepareExplorerView('video', '/video');
+    const rawItems = (catalog.items && catalog.items.video) || [];
+    const sectionOrder = Array.isArray(catalog.videoSections) && catalog.videoSections.length > 0
+      ? catalog.videoSections
+      : ['video-9x16', 'video-16x9', 'video-1x1', 'lyrics-9x16', 'lyrics-16x9', 'lyrics-1x1'];
+    const vUi = getVideoSecUi();
+    const eUi = getExtraUi();
+    const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+
+    const buckets = new Map();
+    sectionOrder.forEach((id) => buckets.set(id, []));
+    rawItems.forEach((it) => {
+      const sid = getSectionIdForVideo(it);
+      if (!buckets.has(sid)) buckets.set(sid, []);
+      buckets.get(sid).push(it);
+    });
+
+    const quickLinks = [];
+    sectionOrder.forEach((id) => {
+      const arr = buckets.get(id) || [];
+      if (arr.length > 0) {
+        quickLinks.push({ label: (vUi.short && vUi.short[id]) || id, targetId: `sec-${id}`, count: arr.length });
+      }
+    });
+    const quickBar = makeQuickJumpBar(quickLinks);
+    if (quickBar) explorerGrid.appendChild(quickBar);
+
+    sectionOrder.forEach((sid) => {
+      const arr = buckets.get(sid) || [];
+      if (arr.length === 0) return;
+      const ratio = sid.endsWith('16x9') ? 'wide' : sid.endsWith('1x1') ? 'square' : 'portrait';
+      const section = document.createElement('section');
+      section.className = 'ratio-group';
+      section.id = `sec-${sid}`;
+      section.appendChild(makeSectionDivider(vUi[sid] || sid, getFormatIcon(ratio === 'wide' ? '16x9' : ratio === 'square' ? '1x1' : '9x16'), arr.length));
+      renderGroupedSectionGrid(section, 'video', arr, { ratio, scopeKey: sid, showPlay: true });
+      explorerGrid.appendChild(section);
+    });
+
+    const brandOwners = collectOwnersByKind(rawItems, 'brand');
+    const artistOwners = collectOwnersByKind(rawItems, 'artist');
+    const influencerOwners = collectOwnersByKind(rawItems, 'influencer');
+    const bRow = createOwnerRow(dLabels.brands || 'Brands', brandOwners, 'brand', 'video', false);
+    const aRow = createOwnerRow(eUi.artists || 'Artists', artistOwners, 'talent', 'video', true);
+    const iRow = createOwnerRow(eUi.influencers || 'Influencers', influencerOwners, 'talent', 'video', true);
+    if (bRow) explorerGrid.appendChild(bRow);
+    if (aRow) explorerGrid.appendChild(aRow);
+    if (iRow) explorerGrid.appendChild(iRow);
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function renderFotoCategory() {
+    prepareExplorerView('foto', '/foto');
+    const rawItems = (catalog.items && catalog.items.foto) || [];
+    const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+    const eUi = getExtraUi();
+
+    const modelOwners = collectOwnersByKind(rawItems, 'model');
+    const brandOwners = collectOwnersByKind(rawItems, 'brand');
+    const artistOwners = collectOwnersByKind(rawItems, 'artist');
+
+    const quickLinks = [];
+    if (modelOwners.length > 0) quickLinks.push({ label: dLabels.models || 'Models', targetId: 'sec-foto-models', count: modelOwners.length });
+    if (brandOwners.length > 0) quickLinks.push({ label: dLabels.brands || 'Brands', targetId: 'sec-foto-brands', count: brandOwners.length });
+    if (artistOwners.length > 0) quickLinks.push({ label: eUi.artists || 'Artists', targetId: 'sec-foto-artists', count: artistOwners.length });
+    quickLinks.push({ label: eUi.photos || 'Photos', targetId: 'sec-foto-all', count: rawItems.length });
+    const quickBar = makeQuickJumpBar(quickLinks);
+    if (quickBar) explorerGrid.appendChild(quickBar);
+
+    if (modelOwners.length > 0) {
+      const mSec = document.createElement('section');
+      mSec.className = 'ratio-group';
+      mSec.id = 'sec-foto-models';
+      mSec.appendChild(makeSectionDivider(dLabels.models || 'Models', ICON_PERSON, modelOwners.length));
+      const mGrid = document.createElement('div');
+      mGrid.className = 'brand-folders-grid';
+      modelOwners.forEach(({ entity, items }, idx) => {
+        mGrid.appendChild(createFolderCard({
+          name: prettyEntityName(entity),
+          logo: entity.avatar || null,
+          items,
+          hash: `foto/model/${encodeURIComponent(entity.id)}`,
+          ratio: 'portrait',
+          isPerson: true,
+          wsodHref: `/model/${entity.slug}`,
+          eager: idx < 8,
+        }));
+      });
+      mSec.appendChild(mGrid);
+      explorerGrid.appendChild(mSec);
+    }
+
+    if (brandOwners.length > 0) {
+      const bSec = document.createElement('section');
+      bSec.className = 'ratio-group';
+      bSec.id = 'sec-foto-brands';
+      bSec.appendChild(makeSectionDivider(dLabels.brands || 'Brands', ICON_FOLDER, brandOwners.length));
+      const bGrid = document.createElement('div');
+      bGrid.className = 'brand-folders-grid';
+      brandOwners.forEach(({ entity, items }) => {
+        bGrid.appendChild(createFolderCard({
+          name: prettyEntityName(entity),
+          logo: entity.logo || null,
+          items,
+          hash: `foto/brand/${encodeURIComponent(entity.id)}`,
+          ratio: 'portrait',
+          wsodHref: `/brand/${entity.slug}`,
+        }));
+      });
+      bSec.appendChild(bGrid);
+      explorerGrid.appendChild(bSec);
+    }
+
+    if (artistOwners.length > 0) {
+      const aSec = document.createElement('section');
+      aSec.className = 'ratio-group';
+      aSec.id = 'sec-foto-artists';
+      aSec.appendChild(makeSectionDivider(eUi.artists || 'Artists', ICON_PERSON, artistOwners.length));
+      const aGrid = document.createElement('div');
+      aGrid.className = 'brand-folders-grid';
+      artistOwners.forEach(({ entity, items }) => {
+        aGrid.appendChild(createFolderCard({
+          name: prettyEntityName(entity),
+          logo: entity.avatar || null,
+          items,
+          hash: `foto/talent/${encodeURIComponent(entity.id)}`,
+          ratio: 'portrait',
+          isPerson: true,
+          wsodHref: `/artist/${entity.slug}`,
+        }));
+      });
+      aSec.appendChild(aGrid);
+      explorerGrid.appendChild(aSec);
+    }
+
+    individualsContainer = document.createElement('section');
+    individualsContainer.className = 'explorer-grid';
+    individualsContainer.id = 'sec-foto-all';
+    explorerGrid.appendChild(individualsContainer);
+
+    activeItems = sortItemsByRatio(rawItems);
     appendNextBatch();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function renderGraficaCategory() {
+    prepareExplorerView('grafica', '/grafica');
+    const rawItems = (catalog.items && catalog.items.grafica) || [];
+    const sectionOrder = Array.isArray(catalog.graphicSections) && catalog.graphicSections.length > 0
+      ? catalog.graphicSections
+      : ['flyer', 'macheta', 'carte-vizita', 'certificat', 'poster', 'banner', 'meniu', 'ambalaj', 'eticheta', 'social-media', 'logo', 'coperta-single', 'coperta-album', 'coperta-ep', 'banner-concert', 'poster-eveniment', 'flyer-eveniment', 'promo-artist', 'visual-streaming', 'thumbnail-youtube', 'altul'];
+    const gUi = getGraphicSecUi();
+    const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+
+    const buckets = new Map();
+    sectionOrder.forEach((k) => buckets.set(k, []));
+    rawItems.forEach((it) => {
+      const k = (it.gkind && buckets.has(it.gkind)) ? it.gkind : 'altul';
+      buckets.get(k).push(it);
+    });
+
+    const quickLinks = [];
+    sectionOrder.forEach((k) => {
+      const arr = buckets.get(k) || [];
+      if (arr.length > 0) {
+        quickLinks.push({ label: gUi[k] || k, targetId: `sec-g-${k}`, count: arr.length });
+      }
+    });
+    const quickBar = makeQuickJumpBar(quickLinks);
+    if (quickBar) explorerGrid.appendChild(quickBar);
+
+    sectionOrder.forEach((k) => {
+      const arr = buckets.get(k) || [];
+      if (arr.length === 0) return;
+      const section = document.createElement('section');
+      section.className = 'ratio-group';
+      section.id = `sec-g-${k}`;
+      section.appendChild(makeSectionDivider(gUi[k] || k, CAT_ICONS.grafica, arr.length));
+      renderGroupedSectionGrid(section, 'grafica', arr, {
+        ratio: 'wide',
+        isContain: true,
+        scopeKey: k,
+        singleFolderTitle: k === 'logo' ? (gUi.allLogos || 'All Logos') : null,
+      });
+      explorerGrid.appendChild(section);
+    });
+
+    const brandOwners = collectOwnersByKind(rawItems, 'brand');
+    const bRow = createOwnerRow(dLabels.brands || 'Brands', brandOwners, 'brand', 'grafica', false);
+    if (bRow) explorerGrid.appendChild(bRow);
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function renderWebsiteCategory() {
+    prepareExplorerView('website', '/website');
+    const rawItems = (catalog.items && catalog.items.website) || [];
+    const games = Array.isArray(catalog.games) ? catalog.games : [];
+    const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+    const eUi = getExtraUi();
+
+    const wSec = document.createElement('section');
+    wSec.className = 'ratio-group';
+    wSec.appendChild(makeSectionDivider(eUi.websites || 'Websites', CAT_ICONS.website, rawItems.length));
+    const wGrid = document.createElement('div');
+    wGrid.className = 'ratio-grid ratio-grid-landscape';
+    rawItems.forEach((it, idx) => {
+      wGrid.appendChild(createMediaTile(it, idx, rawItems, { forceRatio: 'wide', showWebsiteFooter: true, eager: idx < 9 }));
+    });
+    wSec.appendChild(wGrid);
+    explorerGrid.appendChild(wSec);
+
+    if (games.length > 0) {
+      const gSec = document.createElement('section');
+      gSec.className = 'ratio-group';
+      gSec.appendChild(makeSectionDivider(eUi.games || 'Web & 3D Games', ICON_SPARK, games.length));
+      const gGrid = document.createElement('div');
+      gGrid.className = 'games-showcase-grid';
+      games.forEach((game, idx) => {
+        const card = document.createElement('article');
+        card.className = 'game-card';
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'game-card-media';
+        const img = document.createElement('img');
+        setImgWithFallback(img, game.thumb || game.media, 640);
+        img.alt = game.title;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        mediaWrap.appendChild(img);
+        mediaWrap.addEventListener('click', () => openLightbox(games, idx));
+        card.appendChild(mediaWrap);
+
+        const body = document.createElement('div');
+        body.className = 'game-card-body';
+        const left = document.createElement('div');
+        left.className = 'game-card-head';
+        if (game.logo) {
+          const logo = document.createElement('img');
+          logo.className = 'game-card-logo';
+          setImgWithFallback(logo, game.logo, 128);
+          logo.alt = '';
+          left.appendChild(logo);
+        }
+        const text = document.createElement('div');
+        text.className = 'game-card-text';
+        const t = document.createElement('h3');
+        t.className = 'game-card-title';
+        t.textContent = game.title;
+        const sub = document.createElement('p');
+        sub.className = 'game-card-sub';
+        const subMap = game.subtitle || {};
+        sub.textContent = subMap[currentLang] || subMap.en || '';
+        text.appendChild(t);
+        text.appendChild(sub);
+        left.appendChild(text);
+        body.appendChild(left);
+
+        if (game.liveUrl) {
+          const play = document.createElement('a');
+          play.className = 'game-play-btn';
+          play.href = game.liveUrl;
+          play.target = '_blank';
+          play.rel = 'noopener noreferrer';
+          play.innerHTML = `${ICON_GLOBE}<span>${eUi.playLive}</span>`;
+          body.appendChild(play);
+        }
+        card.appendChild(body);
+        gGrid.appendChild(card);
+      });
+      gSec.appendChild(gGrid);
+      explorerGrid.appendChild(gSec);
+    }
+
+    const brandOwners = collectOwnersByKind(rawItems, 'brand');
+    const bRow = createOwnerRow(dLabels.brands || 'Brands', brandOwners, 'brand', 'website', false);
+    if (bRow) explorerGrid.appendChild(bRow);
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  const HH_COLLAB_UI = {
+    ro: {
+      kicker: 'WSOD.PROD × hustlehub.ro',
+      title: 'Înscrie piesa la Studio HustleHub București',
+      body: 'Înregistrezi sau finalizezi piesa la Studio HustleHub și câștigi o copertă gratuită + −25% reducere la primul videoclip WSOD.PROD.',
+      ctaStudio: 'Intră pe hustlehub.ro ↗',
+      ctaCase: 'Vezi studiul de caz website',
+    },
+    en: {
+      kicker: 'WSOD.PROD × hustlehub.ro',
+      title: 'Submit your track at Studio HustleHub Bucharest',
+      body: 'Record or finish your song at Studio HustleHub to get a free cover artwork + 25% off your first WSOD.PROD music video.',
+      ctaStudio: 'Open hustlehub.ro ↗',
+      ctaCase: 'View website case study',
+    },
+    fr: {
+      kicker: 'WSOD.PROD × hustlehub.ro',
+      title: 'Inscris ton morceau chez Studio HustleHub Bucarest',
+      body: 'Enregistre ou finalise ton titre chez Studio HustleHub et gagne une pochette gratuite + −25% sur ton premier clip WSOD.PROD.',
+      ctaStudio: 'Ouvrir hustlehub.ro ↗',
+      ctaCase: "Voir l'étude de cas site web",
+    },
+    ru: {
+      kicker: 'WSOD.PROD × hustlehub.ro',
+      title: 'Запиши трек в Studio HustleHub Бухарест',
+      body: 'Запиши или доработай песню в Studio HustleHub — получи бесплатную обложку и скидку −25% на первый клип от WSOD.PROD.',
+      ctaStudio: 'Открыть hustlehub.ro ↗',
+      ctaCase: 'Кейс разработки сайта',
+    },
+  };
+
+  function createHustleHubCollabBanner() {
+    const ui = HH_COLLAB_UI[currentLang] || HH_COLLAB_UI.en;
+    const section = document.createElement('section');
+    section.className = 'hh-collab-banner';
+    section.setAttribute('aria-label', ui.kicker);
+
+    const logo = document.createElement('img');
+    logo.className = 'hh-collab-logo';
+    logo.src = 'https://pub-79b9d6994ff54d8cad3f35eefd5f2cf6.r2.dev/media/hustlehub/logo-hustlehub.png';
+    logo.alt = 'Logo Studio HustleHub București';
+    logo.width = 86;
+    logo.height = 86;
+    logo.loading = 'lazy';
+    section.appendChild(logo);
+
+    const kicker = document.createElement('p');
+    kicker.className = 'hh-collab-kicker';
+    kicker.textContent = ui.kicker;
+    section.appendChild(kicker);
+
+    const h3 = document.createElement('h3');
+    h3.className = 'hh-collab-title';
+    h3.textContent = ui.title;
+    section.appendChild(h3);
+
+    const p = document.createElement('p');
+    p.className = 'hh-collab-body';
+    p.textContent = ui.body;
+    section.appendChild(p);
+
+    const actions = document.createElement('div');
+    actions.className = 'hh-collab-actions';
+
+    const studioBtn = document.createElement('a');
+    studioBtn.className = 'hh-collab-btn-primary';
+    studioBtn.href = 'https://hustlehub.ro/';
+    studioBtn.target = '_blank';
+    studioBtn.rel = 'noopener noreferrer';
+    studioBtn.textContent = ui.ctaStudio;
+
+    const caseBtn = document.createElement('a');
+    caseBtn.className = 'hh-collab-btn-secondary';
+    caseBtn.href = buildWsodUrl(currentLang, '/website/hustlehub-ro');
+    caseBtn.target = '_blank';
+    caseBtn.rel = 'noopener noreferrer';
+    caseBtn.textContent = ui.ctaCase;
+
+    actions.appendChild(studioBtn);
+    actions.appendChild(caseBtn);
+    section.appendChild(actions);
+
+    return section;
+  }
+
+  function renderAudioCategory() {
+    prepareExplorerView('audio', '/audio');
+    const rawItems = (catalog.items && catalog.items.audio) || [];
+    individualsContainer = document.createElement('div');
+    individualsContainer.className = 'explorer-grid';
+    explorerGrid.appendChild(individualsContainer);
+    renderAudioSection(rawItems);
+    explorerGrid.appendChild(createHustleHubCollabBanner());
+  }
+
+  function renderMetaAdsCategory() {
+    prepareExplorerView('meta-ads', '/meta-ads');
+    const rawItems = (catalog.items && catalog.items['meta-ads']) || [];
+    const eUi = getExtraUi();
+
+    // Compact NDA banner matching wsod.cloud/meta-ads
+    const nda = document.createElement('section');
+    nda.className = 'meta-nda-card';
+    const ndaTop = document.createElement('div');
+    ndaTop.className = 'meta-nda-top';
+    const ndaBadge = document.createElement('span');
+    ndaBadge.className = 'meta-nda-badge';
+    ndaBadge.textContent = '©';
+    const ndaCopy = document.createElement('div');
+    const ndaH = document.createElement('h2');
+    ndaH.className = 'meta-nda-title';
+    ndaH.textContent = eUi.ndaTitle;
+    const ndaP = document.createElement('p');
+    ndaP.className = 'meta-nda-text';
+    ndaP.textContent = eUi.ndaText;
+    ndaCopy.appendChild(ndaH);
+    ndaCopy.appendChild(ndaP);
+    ndaTop.appendChild(ndaBadge);
+    ndaTop.appendChild(ndaCopy);
+    nda.appendChild(ndaTop);
+
+    const ndaActions = document.createElement('div');
+    ndaActions.className = 'meta-nda-actions';
+    const waBtn = document.createElement('a');
+    waBtn.className = 'meta-cta-primary';
+    waBtn.href = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(WA_MESSAGES[currentLang] || WA_MESSAGES.en)}`;
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.textContent = eUi.ctaWa;
+    const siteBtn = document.createElement('a');
+    siteBtn.className = 'meta-cta-secondary';
+    siteBtn.href = buildWsodUrl(currentLang, '/meta-ads');
+    siteBtn.target = '_blank';
+    siteBtn.rel = 'noopener noreferrer';
+    siteBtn.textContent = eUi.openOnWsod;
+    ndaActions.appendChild(waBtn);
+    ndaActions.appendChild(siteBtn);
+    nda.appendChild(ndaActions);
+    explorerGrid.appendChild(nda);
+
+    // 4 expandable service/method folders matching wsod.cloud/meta-ads
+    const fSec = document.createElement('section');
+    fSec.className = 'ratio-group';
+    fSec.appendChild(makeSectionDivider(eUi.metaFoldersTitle, CAT_ICONS['meta-ads'], eUi.metaFolders.length));
+    const fGrid = document.createElement('div');
+    fGrid.className = 'meta-folders-grid';
+    eUi.metaFolders.forEach((f) => {
+      const det = document.createElement('details');
+      det.className = 'meta-folder-card';
+      const sum = document.createElement('summary');
+      sum.className = 'meta-folder-summary';
+      const top = document.createElement('div');
+      top.className = 'meta-folder-top';
+      const tag = document.createElement('span');
+      tag.className = 'meta-folder-tag';
+      tag.textContent = f.tag;
+      const chev = document.createElement('span');
+      chev.className = 'meta-folder-chev';
+      chev.textContent = '▾';
+      top.appendChild(tag);
+      top.appendChild(chev);
+      const h3 = document.createElement('h3');
+      h3.textContent = f.title;
+      const p = document.createElement('p');
+      p.textContent = f.summary;
+      sum.appendChild(top);
+      sum.appendChild(h3);
+      sum.appendChild(p);
+      det.appendChild(sum);
+      const body = document.createElement('div');
+      body.className = 'meta-folder-body';
+      const ul = document.createElement('ul');
+      f.bullets.forEach((b) => {
+        const li = document.createElement('li');
+        li.textContent = b;
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+      det.appendChild(body);
+      fGrid.appendChild(det);
+    });
+    fSec.appendChild(fGrid);
+    explorerGrid.appendChild(fSec);
+
+    // Collapsible public visual creative samples (commercial/brand only)
+    if (rawItems.length > 0) {
+      const sDet = document.createElement('details');
+      sDet.className = 'meta-samples-dropdown';
+      sDet.open = true;
+      const sSum = document.createElement('summary');
+      sSum.className = 'meta-samples-summary';
+      sSum.innerHTML = `<span>+ ${eUi.samplesLabel(rawItems.length)}</span><span>▾</span>`;
+      sDet.appendChild(sSum);
+      const sBody = document.createElement('div');
+      sBody.className = 'meta-samples-body';
+      const sorted = sortItemsByRatio(rawItems);
+      const byRatio = { portrait: [], square: [], landscape: [] };
+      sorted.forEach((it) => byRatio[getRatioBucket(it)].push(it));
+      const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+      ['portrait', 'square', 'landscape'].forEach((b) => {
+        if (byRatio[b].length === 0) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'ratio-group';
+        wrap.appendChild(makeSectionDivider(dLabels[b] || b, getFormatIcon(b === 'landscape' ? '16x9' : b === 'square' ? '1x1' : '9x16'), byRatio[b].length));
+        const g = document.createElement('div');
+        g.className = `ratio-grid ratio-grid-${b}`;
+        byRatio[b].forEach((it, idx) => g.appendChild(createMediaTile(it, idx, byRatio[b], { showPlay: it.type === 'video' })));
+        wrap.appendChild(g);
+        sBody.appendChild(wrap);
+      });
+      sDet.appendChild(sBody);
+      explorerGrid.appendChild(sDet);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function openCategory(cat) {
+    if (!catalog || !catalog.items) return;
+    if (cat === 'video') return renderVideoCategory();
+    if (cat === 'foto') return renderFotoCategory();
+    if (cat === 'grafica') return renderGraficaCategory();
+    if (cat === 'website') return renderWebsiteCategory();
+    if (cat === 'audio') return renderAudioCategory();
+    if (cat === 'meta-ads') return renderMetaAdsCategory();
+  }
+
+  function openSubCollection({ cat = null, kind, id, scope = null }) {
+    if (!catalog || !catalog.items) return;
+    let items = [];
+    let meta = { name: '', logo: null, href: cat ? `/${cat}` : '', isPerson: false, isContain: cat === 'grafica', ratio: null };
+
+    if (kind === 'folder') {
+      const f = folderMap.get(id);
+      if (f) {
+        items = f.items;
+        meta = { name: f.name, logo: f.logo, href: f.href || (cat ? `/${cat}` : ''), isPerson: false, isContain: f.isContain, ratio: f.ratio };
+      } else {
+        // Fallback after direct reload on a #cat/folder/<id> deep link
+        const baseId = id.split('__')[0];
+        const baseScope = id.includes('__') ? id.split('__')[1] : scope;
+        const pool = cat ? (catalog.items[cat] || []) : Object.values(catalog.items).flat();
+        items = pool.filter((it) => it.folder && it.folder.id === baseId && (!baseScope || getSectionIdForVideo(it) === baseScope || it.gkind === baseScope));
+        if (items[0] && items[0].folder) {
+          meta = { name: items[0].folder.name, logo: items[0].folder.logo || null, href: items[0].folder.href, isPerson: false, isContain: cat === 'grafica', ratio: null };
+        }
+      }
+    } else {
+      const pool = cat ? (catalog.items[cat] || []) : (() => {
+        const seen = new Set();
+        const all = [];
+        Object.values(catalog.items).forEach((arr) => arr.forEach((it) => {
+          if (!seen.has(it.id)) { seen.add(it.id); all.push(it); }
+        }));
+        return all;
+      })();
+
+      if (kind === 'brand') {
+        items = pool.filter((it) => it.brandId === id);
+        const b = brandLogoMap.get(id);
+        if (b) meta = { name: prettyEntityName(b), logo: b.logo || null, href: b.visible === false ? (cat ? `/${cat}` : '') : `/brand/${b.slug}`, isPerson: false, isContain: cat === 'grafica' };
+      } else if (kind === 'talent') {
+        items = pool.filter((it) => it.talentId === id);
+        const t = talentMap.get(id);
+        if (t) meta = { name: prettyEntityName(t), logo: t.avatar || null, href: `/${t.kind === 'influencer' ? 'influencer' : 'artist'}/${t.slug}`, isPerson: true, isContain: cat === 'grafica' };
+      } else if (kind === 'model') {
+        items = pool.filter((it) => it.modelId === id);
+        const m = modelMap.get(id);
+        if (m) meta = { name: prettyEntityName(m), logo: m.avatar || null, href: `/model/${m.slug}`, isPerson: true, isContain: false };
+      }
+
+      if (scope) {
+        if (cat === 'video') {
+          items = items.filter((it) => getSectionIdForVideo(it) === scope);
+        } else if (cat === 'grafica') {
+          items = items.filter((it) => (it.gkind || 'altul') === scope);
+        }
+      }
+    }
+
+    prepareExplorerView(cat || 'brand', meta.href || (cat ? `/${cat}` : ''));
+    if (cat === 'audio') {
+      explorerGrid.appendChild(buildSubHeader({ ...meta, wsodHref: meta.href, count: items.length }));
+      individualsContainer = document.createElement('div');
+      individualsContainer.className = 'explorer-grid';
+      explorerGrid.appendChild(individualsContainer);
+      renderAudioSection(items);
+      return;
+    }
+
+    explorerGrid.appendChild(buildSubHeader({ ...meta, wsodHref: meta.href, count: items.length }));
+
+    if (items.length === 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    const sorted = cat === 'website' ? items : sortItemsByRatio(items);
+    const byRatio = { portrait: [], square: [], landscape: [] };
+    sorted.forEach((it) => {
+      if (meta.isContain) byRatio.landscape.push(it);
+      else byRatio[getRatioBucket(it)].push(it);
+    });
+
+    const dLabels = DIVIDER_LABELS[currentLang] || DIVIDER_LABELS.en;
+    ['portrait', 'square', 'landscape'].forEach((b) => {
+      if (byRatio[b].length === 0) return;
+      const sec = document.createElement('section');
+      sec.className = 'ratio-group';
+      if (!meta.isContain) {
+        sec.appendChild(makeSectionDivider(dLabels[b] || b, getFormatIcon(b === 'landscape' ? '16x9' : b === 'square' ? '1x1' : '9x16'), byRatio[b].length));
+      }
+      const grid = document.createElement('div');
+      grid.className = `ratio-grid ratio-grid-${b}`;
+      byRatio[b].forEach((it, idx) => {
+        grid.appendChild(createMediaTile(it, idx, byRatio[b], {
+          forceRatio: meta.isContain ? 'wide' : null,
+          isContain: meta.isContain,
+          showWebsiteFooter: it.cat === 'website',
+          eager: idx < 8,
+        }));
+      });
+      sec.appendChild(grid);
+      explorerGrid.appendChild(sec);
+    });
+
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -2246,45 +3312,57 @@
     updateCollabStrip();
   }
 
-  function createMediaTile(item, index) {
+  function createMediaTile(item, index, listRef = null, opts = {}) {
     const tile = document.createElement('div');
     tile.className = 'media-tile';
-    const bucket = getRatioBucket(item);
+    const bucket = opts.forceRatio === 'wide' ? 'landscape' : opts.forceRatio === 'square' ? 'square' : opts.forceRatio === 'portrait' ? 'portrait' : getRatioBucket(item);
     if (bucket === 'landscape') {
       tile.classList.add('is-landscape');
     } else if (bucket === 'square') {
       tile.classList.add('is-square');
     }
+    if (opts.isContain) {
+      tile.classList.add('is-contain');
+    }
 
     const img = document.createElement('img');
-    setImgWithFallback(img, item.thumb || item.media, 384);
-    img.alt = '';
-    img.loading = 'lazy';
+    setImgWithFallback(img, item.thumb || item.media, bucket === 'landscape' ? 640 : 384);
+    img.alt = item.title || '';
+    img.loading = opts.eager ? 'eager' : 'lazy';
     img.decoding = 'async';
     tile.appendChild(img);
 
     const isVideo = item.type === 'video' || (item.media && /\.(mp4|mov|webm)(\?|$)/i.test(item.media));
     const isAudio = item.cat === 'audio' || item.type === 'audio';
 
+    if (item.badge) {
+      const bEl = document.createElement('span');
+      bEl.className = 'tile-badge';
+      bEl.textContent = item.badge;
+      tile.appendChild(bEl);
+    }
+
+    if (item.dur && isVideo) {
+      const dEl = document.createElement('span');
+      dEl.className = 'tile-duration';
+      dEl.textContent = item.dur;
+      tile.appendChild(dEl);
+    }
+
     if (isAudio) {
       const controls = document.createElement('div');
       controls.className = 'tile-audio-controls';
-
       let useMaster = Boolean(item.preview);
       const audio = new Audio(useMaster ? item.preview : item.media);
       audio.preload = 'none';
-
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
       playBtn.className = 'audio-toggle-btn';
       playBtn.setAttribute('aria-label', 'Play audio');
       playBtn.innerHTML = ICON_PLAY;
-
       playBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (activeAudioEl && activeAudioEl !== audio) {
-          stopActiveAudio();
-        }
+        if (activeAudioEl && activeAudioEl !== audio) stopActiveAudio();
         if (audio.paused) {
           audio.play().catch(() => {});
           playBtn.innerHTML = ICON_PAUSE;
@@ -2297,36 +3375,11 @@
           activeAudioBtn = null;
         }
       });
-
       audio.addEventListener('ended', () => {
         playBtn.innerHTML = ICON_PLAY;
-        if (activeAudioEl === audio) {
-          activeAudioEl = null;
-          activeAudioBtn = null;
-        }
+        if (activeAudioEl === audio) { activeAudioEl = null; activeAudioBtn = null; }
       });
-
       controls.appendChild(playBtn);
-
-      if (item.preview && item.media && item.preview !== item.media) {
-        const modeBtn = document.createElement('button');
-        modeBtn.type = 'button';
-        modeBtn.className = 'audio-mode-btn is-master';
-        modeBtn.setAttribute('aria-label', 'Toggle Master / Raw');
-        modeBtn.innerHTML = ICON_SPARK;
-        modeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const wasPlaying = !audio.paused;
-          const t = audio.currentTime || 0;
-          useMaster = !useMaster;
-          modeBtn.classList.toggle('is-master', useMaster);
-          audio.src = useMaster ? item.preview : item.media;
-          audio.currentTime = t;
-          if (wasPlaying) audio.play().catch(() => {});
-        });
-        controls.appendChild(modeBtn);
-      }
-
       tile.appendChild(controls);
     } else if (isVideo) {
       const badge = document.createElement('span');
@@ -2336,24 +3389,45 @@
       tile.appendChild(badge);
     }
 
+    if (opts.showWebsiteFooter && item.liveUrl) {
+      const eUi = getExtraUi();
+      const globe = document.createElement('a');
+      globe.className = 'tile-live-btn';
+      globe.href = item.liveUrl;
+      globe.target = '_blank';
+      globe.rel = 'noopener noreferrer';
+      globe.title = `${eUi.openSite}: ${getDisplayDomain(item.liveUrl)}`;
+      globe.setAttribute('aria-label', globe.title);
+      globe.innerHTML = ICON_GLOBE;
+      globe.addEventListener('click', (e) => e.stopPropagation());
+      tile.appendChild(globe);
+
+      const domPill = document.createElement('span');
+      domPill.className = 'tile-domain-pill';
+      domPill.textContent = getDisplayDomain(item.liveUrl);
+      tile.appendChild(domPill);
+    }
+
     if (!isAudio) {
-      const brand = item.brandId ? brandLogoMap.get(item.brandId) : null;
-      tile.appendChild(createCollabPill(brand));
-      tile.addEventListener('click', () => openLightbox(index));
+      if (!opts.showWebsiteFooter) {
+        const brand = item.brandId ? brandLogoMap.get(item.brandId) : null;
+        tile.appendChild(createCollabPill(brand));
+      }
+      tile.addEventListener('click', () => openLightbox(listRef || activeItems, index));
     }
 
     return tile;
   }
 
   function appendNextBatch() {
-    if (activeRouteKey === 'audio') return;
+    if (activeRouteKey !== 'foto') return;
     if (renderedCount >= activeItems.length) return;
     const end = Math.min(renderedCount + 24, activeItems.length);
     for (let i = renderedCount; i < end; i++) {
       const item = activeItems[i];
       const bucket = getRatioBucket(item);
       const grid = getOrCreateRatioGrid(bucket);
-      grid.appendChild(createMediaTile(item, i));
+      grid.appendChild(createMediaTile(item, i, activeItems));
     }
     renderedCount = end;
   }
@@ -2509,6 +3583,19 @@
       lbDescTray.appendChild(baBtn);
     }
 
+    // 6.5 Live website / game link
+    if (item.liveUrl) {
+      const liveLink = document.createElement('a');
+      liveLink.className = 'sign-chip sign-chip-action sign-chip-ai';
+      liveLink.href = item.liveUrl;
+      liveLink.target = '_blank';
+      liveLink.rel = 'noopener noreferrer';
+      liveLink.setAttribute('data-tip', getDisplayDomain(item.liveUrl));
+      liveLink.setAttribute('aria-label', getDisplayDomain(item.liveUrl));
+      liveLink.innerHTML = ICON_GLOBE;
+      lbDescTray.appendChild(liveLink);
+    }
+
     // Divider
     const sep = document.createElement('span');
     sep.className = 'sign-sep';
@@ -2518,7 +3605,7 @@
     // 7. Fast Contact WhatsApp sign (pre-filled with project ref)
     const waLink = document.createElement('a');
     waLink.className = 'sign-chip sign-chip-action sign-chip-wa';
-    const refUrl = buildWsodUrl(currentLang, item.cat ? `/${item.cat}` : '');
+    const refUrl = buildWsodUrl(currentLang, item.href || (item.cat ? `/${item.cat}` : ''));
     const msg = `${WA_MESSAGES[currentLang]} (${refUrl})`;
     waLink.href = `https://api.whatsapp.com/send?phone=40727205689&text=${encodeURIComponent(msg)}`;
     waLink.target = '_blank';
@@ -2538,10 +3625,13 @@
     lbDescTray.appendChild(callLink);
   }
 
-  function openLightbox(index) {
-    if (index < 0 || index >= activeItems.length) return;
+  function openLightbox(itemsOrIndex, maybeIndex = null) {
+    const list = Array.isArray(itemsOrIndex) ? itemsOrIndex : lightboxItems;
+    const index = Array.isArray(itemsOrIndex) ? maybeIndex : itemsOrIndex;
+    if (!Array.isArray(list) || index < 0 || index >= list.length) return;
+    lightboxItems = list;
     lightboxIndex = index;
-    const item = activeItems[index];
+    const item = list[index];
 
     lightboxStage.innerHTML = '';
     const isVideo = item.type === 'video' || (item.media && /\.(mp4|mov|webm)(\?|$)/i.test(item.media));
@@ -2559,13 +3649,13 @@
     } else {
       const img = document.createElement('img');
       img.src = resolveWebsiteHero(item.media || item.thumb);
-      img.alt = '';
+      img.alt = item.title || '';
       lightboxStage.appendChild(img);
       mediaImgEl = img;
     }
 
     if (lbExternal) {
-      const route = item.cat ? `/${item.cat}` : '';
+      const route = item.href || (item.cat ? `/${item.cat}` : '');
       lbExternal.setAttribute('href', buildWsodUrl(currentLang, route));
     }
 
@@ -2588,9 +3678,9 @@
   lbDescHandle?.addEventListener('click', () => setDescOpen(!descOpen));
 
   function stepLightbox(delta) {
-    if (lightboxIndex < 0 || activeItems.length === 0) return;
-    const next = (lightboxIndex + delta + activeItems.length) % activeItems.length;
-    openLightbox(next);
+    if (lightboxIndex < 0 || lightboxItems.length === 0) return;
+    const next = (lightboxIndex + delta + lightboxItems.length) % lightboxItems.length;
+    openLightbox(lightboxItems, next);
   }
 
   document.getElementById('lbClose')?.addEventListener('click', closeLightbox);
@@ -2618,22 +3708,26 @@
       return;
     }
     if (VALID_CATS.has(raw)) {
-      openCategory(raw, null);
+      openCategory(raw);
       return;
     }
-    const catBrandMatch = raw.match(/^([a-z-]+)\/brand\/(.+)$/);
-    if (catBrandMatch && VALID_CATS.has(catBrandMatch[1])) {
-      openCategory(catBrandMatch[1], decodeURIComponent(catBrandMatch[2]), null);
+    const catSubMatch = raw.match(/^([a-z-]+)\/(folder|brand|talent|model)\/([^/]+)(?:\/([^/]+))?$/);
+    if (catSubMatch && VALID_CATS.has(catSubMatch[1])) {
+      openSubCollection({
+        cat: catSubMatch[1],
+        kind: catSubMatch[2],
+        id: decodeURIComponent(catSubMatch[3]),
+        scope: catSubMatch[4] ? decodeURIComponent(catSubMatch[4]) : null,
+      });
       return;
     }
-    const catModelMatch = raw.match(/^([a-z-]+)\/model\/(.+)$/);
-    if (catModelMatch && VALID_CATS.has(catModelMatch[1])) {
-      openCategory(catModelMatch[1], null, decodeURIComponent(catModelMatch[2]));
-      return;
-    }
-    if (raw.startsWith('brand/')) {
-      const id = decodeURIComponent(raw.slice(6));
-      if (id) openBrand(id);
+    const rootSubMatch = raw.match(/^(brand|talent|model)\/(.+)$/);
+    if (rootSubMatch) {
+      openSubCollection({
+        cat: null,
+        kind: rootSubMatch[1],
+        id: decodeURIComponent(rootSubMatch[2]),
+      });
     }
   }
 
@@ -2662,7 +3756,7 @@
 
   explorerBackBtn?.addEventListener('click', () => {
     const raw = (window.location.hash || '').replace(/^#/, '');
-    const subMatch = raw.match(/^([a-z-]+)\/(brand|model)\/.+$/);
+    const subMatch = raw.match(/^([a-z-]+)\/(folder|brand|talent|model)\/.+$/);
     if (subMatch && VALID_CATS.has(subMatch[1])) {
       window.location.hash = subMatch[1];
     } else {
