@@ -5,34 +5,29 @@
 }
 .wsod-legal-links { align-items:center; }
 #wsod-consent-banner {
-  position:fixed; z-index:99999; inset:0; margin:auto; box-sizing:border-box;
-  width:min(820px,calc(100vw - 28px)); height:fit-content;
+  position:fixed; z-index:99999; inset:auto 0 max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap; margin:auto; box-sizing:border-box;
+  width:min(710px,calc(100vw - 28px)); height:fit-content;
   max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); overflow:auto;
   overscroll-behavior:contain; touch-action:pan-y;
-  padding:clamp(18px,4vw,32px); background:#0b1220; color:#e7edf9;
+  padding:14px 16px; background:#0b1220; color:#e7edf9;
   border:1px solid #485b72; border-radius:20px; box-shadow:0 12px 64px #000b;
-  font:400 16px/1.5 system-ui,sans-serif; text-align:start; overflow-wrap:anywhere;
+  font:400 14px/1.45 system-ui,sans-serif; text-align:start; overflow-wrap:anywhere;
 }
-#wsod-consent-banner h2 {font:700 clamp(22px,4vw,26px)/1.2 system-ui,sans-serif; color:white; margin:0 0 12px;}
-#wsod-consent-banner p {font:inherit; margin:0 0 12px;}
+#wsod-consent-banner h2 {font:700 clamp(22px,4vw,26px)/1.2 system-ui,sans-serif; color:white; margin:0;flex:2 1 314px;}
+#wsod-consent-banner p {font:inherit; margin:0;flex:2 1 314px;}
 #wsod-consent-banner a {color:#8edbff; text-decoration:underline; text-underline-offset:3px;}
 #wsod-consent-banner label {display:flex; align-items:center; min-height:42px; gap:12px; cursor:pointer;}
 #wsod-consent-banner input {width:20px; height:20px; flex:none; margin:0; accent-color:#7dd3fc;}
-#wsod-consent-banner .actions {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px;}
+#wsod-consent-banner .actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 206px;}
 #wsod-consent-banner button {
-  min-height:48px; margin:0; padding:9px 10px; border-radius:10px;
+  min-height:42px; margin:0; padding:9px 10px; border-radius:10px;
   background:#114064; color:#fff; border:1px solid #80cff5;
   cursor:pointer; font:600 15px/1.3 system-ui,sans-serif; white-space:normal;
 }
 #wsod-consent-banner button:hover {background:#155882;}
 #wsod-consent-banner :focus-visible,[data-privacy-settings]:focus-visible {outline:3px solid #facc15; outline-offset:3px;}
-@media(max-width:570px) {
-  #wsod-consent-banner .actions {grid-template-columns:1fr; gap:8px; margin-top:12px;}
-}
-@media(max-height:430px) and (min-width:571px) {
-  #wsod-consent-banner {padding:12px 18px;font-size:15px;line-height:1.35;}
-  #wsod-consent-banner h2 {font-size:20px;margin-bottom:6px;}
-  #wsod-consent-banner p {margin-bottom:6px;}
-  #wsod-consent-banner label {min-height:34px;}
-  #wsod-consent-banner .actions {margin-top:8px;}
-}
+#wsod-consent-banner [hidden] {display:none!important}
+#wsod-consent-banner [aria-expanded] {min-height:26px;padding:2px 6px;font:inherit;font-weight:600;background:none;border:0;color:#8edbff;text-decoration:underline;text-underline-offset:3px}
+#wsod-consent-banner #wsod-options {width:100%}
+#wsod-consent-banner button[data-consent=selected] {grid-column:1/-1;grid-row:2}
+#wsod-consent-banner .actions button {padding:8px 6px;font-size:14px;min-width:0;overflow-wrap:anywhere}
