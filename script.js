@@ -1241,21 +1241,6 @@
     }
   }
 
-  async function detectCountryFromFallbackApi() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2200);
-    try {
-      const res = await fetch('https://api.country.is/', { cache: 'no-store', signal: controller.signal });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data && data.country ? String(data.country) : null;
-    } catch (_) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   async function initLanguage() {
     applyLanguage(browserToLang(), false);
 
@@ -1273,8 +1258,8 @@
       return;
     }
 
-    let country = await detectCountryFromCloudflare();
-    if (!country) country = await detectCountryFromFallbackApi();
+    const country = await detectCountryFromCloudflare();
+    if (readSavedLang()) return; // A manual selection wins while the lookup is in flight.
     const ipLang = countryToLang(country);
     const autoLang = ipLang || browserToLang();
     applyLanguage(autoLang, false);
@@ -1285,7 +1270,7 @@
   // =========================
   async function loadCatalog() {
     try {
-      const res = await fetch(CATALOG_URL, { cache: 'no-cache' });
+      const res = await fetch(CATALOG_URL, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (!res.ok) return;
       catalog = await res.json();
       populateFolderPeeks();
