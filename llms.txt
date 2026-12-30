@@ -1,0 +1,16 @@
+# WSOD.ONLINE — Official Links Hub (WSOD.PROD / wsod.cloud)
+
+> Official links directory for WSOD.PROD / wsod.cloud — video editing, websites, SEO, photography, and creative production in Bucharest, Romania.
+
+## Pages
+- [Home](https://wsod.online/)
+- [Privacy Policy (EN)](https://wsod.online/privacy.html) | [RO](https://wsod.online/ro/confidentialitate.html)
+- [Cookie Policy (EN)](https://wsod.online/cookies.html) | [RO](https://wsod.online/ro/politica-de-cookies.html)
+- [Terms (EN)](https://wsod.online/terms.html) | [RO](https://wsod.online/ro/termeni.html)
+- [Sitemap](https://wsod.online/sitemap.xml)
+
+## Website & SEO Partner
+
+- **Design, Development & SEO**: [wsod.cloud](https://wsod.cloud/) (WSOD.PROD — Bucharest, Romania)
+- **Scope**: Custom website architecture, UI/UX design, Core Web Vitals performance optimization, technical & local SEO, Schema.org JSON-LD structured data, sitemap/robots configuration, and AI search / GEO (`llms.txt`) readiness.
+- **Agency Website**: https://wsod.cloud/
