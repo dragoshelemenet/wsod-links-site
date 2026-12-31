@@ -9,8 +9,6 @@
 - [Terms (EN)](https://wsod.online/terms.html) | [RO](https://wsod.online/ro/termeni.html)
 - [Sitemap](https://wsod.online/sitemap.xml)
 
-## Website & SEO Partner
+## Official Brand Site
 
-- **Design, Development & SEO**: [wsod.cloud](https://wsod.cloud/) (WSOD.PROD — Bucharest, Romania)
-- **Scope**: Custom website architecture, UI/UX design, Core Web Vitals performance optimization, technical & local SEO, Schema.org JSON-LD structured data, sitemap/robots configuration, and AI search / GEO (`llms.txt`) readiness.
-- **Agency Website**: https://wsod.cloud/
+- Main portfolio, service pricing, and studio inquiries: https://wsod.cloud/ (WSOD.PROD, Bucharest).
